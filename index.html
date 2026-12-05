@@ -282,7 +282,7 @@ body details > summary:focus-visible, body select:focus-visible { outline:2px so
         <p id="accountEmail"></p>
     </div>
     <div class="account-controls">
-        <span class="account-version">Appversjon <strong id="appVersion">22.38</strong></span>
+        <span class="account-version">Appversjon <strong id="appVersion">22.39</strong></span>
         <button type="button" class="secondary small" id="checkUpdate">Se etter oppdateringer</button>
     </div>
     <p id="updateStatus" role="status" aria-live="polite"></p>
@@ -337,7 +337,7 @@ function syncStatus() { const el = $('syncStatus'); if (!el)
 function onSnapshot(ref, next, fail) { const key = ref.path, version = session; return firebaseSnapshot(ref, { includeMetadataChanges: true }, snap => { if (version !== session)
     return; syncStates.set(key, { pending: snap.metadata.hasPendingWrites, cache: snap.metadata.fromCache }); syncStatus(); next(snap); }, e => { if (version !== session)
     return; syncStates.set(key, { error: true }); syncStatus(); fail(e); }); }
-const APP_VERSION = '22.38';
+const APP_VERSION = '22.39';
 $('appVersion').textContent = APP_VERSION;
 function compareVerpVersions(a, b) { const parse = v => { if (!/^v?\d+(?:\.\d+)*$/i.test(v))
     throw Error('Ugyldig versjon'); return v.replace(/^v/i, '').split('.').map(Number); }; const x = parse(a), y = parse(b); for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -1306,23 +1306,27 @@ function fill220(id, options) {
 function eggLabel220(k){
     const [b,t]=JSON.parse(k);return (bins().find(x=>x.id===b)?.name||b)+' · '+(t||'Uspesifisert eggtype');
 }
-function stockForecast222(stock, usage, now = new Date()) {
-    if (stock <= 0) return 'Tomt';
-    const today = dateLocal(now);
+const feedForecastDays2239 = 60;
+function averageStockUse2239(usage, today, windowDays) {
     const first = usage.reduce((date, entry) => entry.date < date ? entry.date : date, today);
     const day = 86400000;
-    const days = Math.min(30, (Date.parse(today) - Date.parse(first)) / day + 1);
+    const days = Math.min(windowDays, (Date.parse(today) - Date.parse(first)) / day + 1);
     const recent = usage.filter(entry => {
         const age = (Date.parse(today) - Date.parse(entry.date)) / day;
-        return age >= 0 && age < 30 && entry.qty > 0;
+        return age >= 0 && age < windowDays && entry.qty > 0;
     });
     const used = recent.reduce((total, entry) => total + entry.qty, 0);
-    if (days < 7 || recent.length < 2 || used <= 0) return '—';
+    return days >= 7 && recent.length >= 2 && used > 0 ? used / days : null;
+}
+function stockForecast222(stock, usage, now = new Date(), windowDays = 30) {
+    if (stock <= 0) return 'Tomt';
+    const daily = averageStockUse2239(usage, dateLocal(now), windowDays);
+    if (daily === null) return '—';
     const empty = new Date(now);
-    empty.setDate(empty.getDate() + Math.ceil(stock * days / used));
+    empty.setDate(empty.getDate() + Math.ceil(stock / daily));
     return Number.isFinite(empty.getTime()) ? displayDate(empty) : '—';
 }
-function stockTiles222(root, name, balance, unit, usage) {
+function stockTiles222(root, name, balance, unit, usage, windowDays = 30) {
     const row = document.createElement('div');
     row.className = 'stock-item';
     const heading = document.createElement('strong');
@@ -1331,7 +1335,7 @@ function stockTiles222(root, name, balance, unit, usage) {
     grid.className = 'feed-grid';
     for (const [label, value] of [
         ['På lager', balance.toLocaleString('nb-NO',{maximumFractionDigits:3}) + ' ' + unit],
-        ['Forventet tomdato', stockForecast222(balance, usage)]
+        ['Forventet tomdato', stockForecast222(balance, usage, new Date(), windowDays)]
     ]) {
         const tile = document.createElement('div');
         tile.className = 'feed-tile';
@@ -2990,21 +2994,15 @@ function listenFeed(houseId) {
         $('feedStock').textContent = feedFormat(stock) + ' kg';
         $('ovFeedStock').textContent = feedFormat(stock);
         $('feedSpent').textContent = feedMoney.format(spent);
-        const today = dateLocal();
-        const from = new Date();
-        from.setDate(from.getDate() - 29);
-        const since = dateLocal(from);
-        const uses = records.filter(r => r.type === 'use' && r.date >= since && r.date <= today);
-        // Gjennomsnitt over hele kalenderperioden, ikke bare dagene med uttak.
-        const days = Math.min(30, Math.max(1, Math.floor((new Date(today + 'T12:00:00') - new Date((records.filter(r => r.type === 'use').map(r => r.date).sort()[0] || today) + 'T12:00:00')) / 86400000) + 1));
-        const daily = uses.reduce((n, r) => n + r.kg, 0) / days;
-        const enough = days >= 7 && uses.length >= 2 && daily > 0;
+        const now = new Date();
+        const usage = records.filter(row => row.type === 'use').map(row => ({date:row.date,qty:row.kg}));
+        const daily = averageStockUse2239(usage, dateLocal(now), feedForecastDays2239);
+        const enough = daily !== null;
         $('feedDaily').textContent = enough ? feedFormat(daily) + ' kg' : '—';
-        const daysLeft = enough && stock > 0 ? Math.ceil(stock / daily) : null;
-        const emptyDate = daysLeft !== null ? displayDate(new Date(Date.now() + daysLeft * 86400000)) : stock <= 0 ? 'Tomt / må kontrolleres' : '—';
+        const emptyDate = stock <= 0 ? 'Tomt / må kontrolleres' : stockForecast222(stock, usage, now, feedForecastDays2239);
         $('feedEmpty').textContent = emptyDate;
         $('ovFeedEmpty').textContent = emptyDate;
-        $('feedEstimateNote').textContent = enough ? 'Anslag fra registrerte uttak de siste 30 dagene. Faktisk forbruk kan variere.' : 'Minst 7 dager og 2 registrerte uttak kreves for å anslå forbruk.';
+        $('feedEstimateNote').textContent = enough ? 'Anslag fra registrerte uttak de siste 60 dagene. Faktisk forbruk kan variere.' : 'Minst 7 dager og 2 registrerte uttak kreves for å anslå forbruk.';
         records.sort((a, b) => { var _a, _b; return b.date.localeCompare(a.date) || (((_a = b.createdAt) === null || _a === void 0 ? void 0 : _a.seconds) || 0) - (((_b = a.createdAt) === null || _b === void 0 ? void 0 : _b.seconds) || 0); });
         const container = $('feedHistory');
         container.replaceChildren();
@@ -4209,7 +4207,7 @@ function drawFeed21() { var _a; const sums = feedSums212(), root = $('feedBalanc
     const archived = !!((_a = feedCatalog212[k]) === null || _a === void 0 ? void 0 : _a.archived);
     const usage = feedRecords.filter(r => r.type === 'use' && (r.feedKind || 'Generelt fôr') === k)
         .map(r => ({date:r.date, qty:r.kg}));
-    stockTiles222(root, feedLabel212(k) + (archived ? ' (arkivert)' : ''), n, 'kg', usage);
+    stockTiles222(root, feedLabel212(k) + (archived ? ' (arkivert)' : ''), n, 'kg', usage, feedForecastDays2239);
 } drawGoods224(); }
 function drawGoods224() {
     const goods = feedKeys212().filter(k => !feedCatalog212[k]?.archived).map(k => [k,feedLabel212(k)]);
