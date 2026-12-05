@@ -282,7 +282,7 @@ body details > summary:focus-visible, body select:focus-visible { outline:2px so
         <p id="accountEmail"></p>
     </div>
     <div class="account-controls">
-        <span class="account-version">Appversjon <strong id="appVersion">22.37</strong></span>
+        <span class="account-version">Appversjon <strong id="appVersion">22.38</strong></span>
         <button type="button" class="secondary small" id="checkUpdate">Se etter oppdateringer</button>
     </div>
     <p id="updateStatus" role="status" aria-live="polite"></p>
@@ -337,7 +337,7 @@ function syncStatus() { const el = $('syncStatus'); if (!el)
 function onSnapshot(ref, next, fail) { const key = ref.path, version = session; return firebaseSnapshot(ref, { includeMetadataChanges: true }, snap => { if (version !== session)
     return; syncStates.set(key, { pending: snap.metadata.hasPendingWrites, cache: snap.metadata.fromCache }); syncStatus(); next(snap); }, e => { if (version !== session)
     return; syncStates.set(key, { error: true }); syncStatus(); fail(e); }); }
-const APP_VERSION = '22.37';
+const APP_VERSION = '22.38';
 $('appVersion').textContent = APP_VERSION;
 function compareVerpVersions(a, b) { const parse = v => { if (!/^v?\d+(?:\.\d+)*$/i.test(v))
     throw Error('Ugyldig versjon'); return v.replace(/^v/i, '').split('.').map(Number); }; const x = parse(a), y = parse(b); for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -2952,7 +2952,7 @@ $('quickFeed').onclick = async () => {
         } else {
             const total = Math.round(count * kg * 100) / 100;
             if (!(kg > 0) || total <= 0 || total > 1000000) throw Error('Kontroller fôrenhet og mengde.');
-            await addDoc(ref21('feed'), {date:dateLocal(),type:'use',units:count,unitKg:kg,kg:total,
+            await setDoc(ref21('feed'), {date:dateLocal(),type:'use',units:count,unitKg:kg,kg:total,
                 price:0,note:'Hurtiguttak',feedKind:feedKind21('quickKind212'),...meta21()});
         }
         $('quickFeedInfo').textContent = 'Uttak lagret.';
