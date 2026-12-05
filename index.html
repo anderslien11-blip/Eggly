@@ -234,9 +234,9 @@ body details > summary:focus-visible, body select:focus-visible { outline:2px so
 
 <section class="card"><div class="row"><h2 style="margin:0">Registrer egg</h2><button class="secondary small" id="manageCategoriesButton" type="button">Eggtyper</button></div><p class="muted" style="font-size:14px">Trykk +/− eller skriv antall direkte. Minus brukes til å korrigere feilregistreringer.</p><label for="eggDate">Dato for eggene</label><input type="date" id="eggDate"><p id="selectedEggTotal" role="status">Henter registreringer …</p><div id="categoryInputs"></div><div class="row" style="padding-top:13px"><strong>Totalt</strong><strong id="formTotal">0 egg</strong></div><button class="wide" id="saveEggButton">Lagre alle egg</button><p class="muted" style="font-size:13px;margin-bottom:0">Positive tall legger til egg. Negative tall trekker fra tidligere registreringer. Alle lagres samlet.</p></section>
 <section class="card" id="manageCategories" hidden><h2>Eggtyper</h2><p class="muted">Legg til, endre navn eller farge, og velg hvilke egg som inngår i salgslageret. Valget gjelder nye registreringer for hele hønseholdet. Tidligere registreringer beholdes. Bruk lagerjustering for egg som allerede ligger på lager.</p><div id="manageCategoryRows"></div><button class="secondary wide" id="addCategoryButton" type="button">+ Legg til eggtype</button><div class="manage-actions"><button id="saveCategoriesButton" type="button">Lagre eggtyper</button><button class="secondary" id="cancelCategoriesButton" type="button">Avbryt</button></div></section><section class="card"><div class="row"><div><p class="muted" style="margin:0">Hønsehold</p><h2 id="houseTitle" style="margin:4px 0 0"></h2></div></div><div class="line"></div><div class="stat"><div><div class="muted">Egg i dag</div><div class="num" id="todayTotal">0</div></div><div><div class="muted">Siste 7 dager</div><div class="num" id="weekTotal">0</div></div><div><div class="muted">Siste 30 dager</div><div class="num" id="monthTotal">0</div></div><div><div class="muted">Siste 365 dager</div><div class="num" id="yearTotal">0</div></div></div></section><section class="card"><h2>Produksjonsstatistikk</h2><div id="eggTrend220" class="production-stats">
-<div class="overview-tile"><div class="overview-label">Siste 7 dager</div><strong id="production7Avg">—</strong><span> egg/dag</span></div>
-<div class="overview-tile"><div class="overview-label">Siste 30 dager</div><strong id="production30Avg">—</strong><span> egg/dag</span></div>
-<p class="production-trend" id="productionTrendLabel"></p>
+<div class="overview-tile"><div class="overview-label">Siste 7 dager</div><strong data-production-average="7">—</strong><span> egg/dag</span></div>
+<div class="overview-tile"><div class="overview-label">Siste 30 dager</div><strong data-production-average="30">—</strong><span> egg/dag</span></div>
+<p class="production-trend" data-production-trend></p>
 </div><div hidden><p class="muted" style="font-size:14px">Antall egg per type i dag, inkludert eventuelle korrigeringer.</p><div id="todayBreakdown" class="muted">Ingen egg registrert i dag.</div><div class="row" style="padding-top:14px"><strong>Totalt i dag</strong><strong id="todayBreakdownTotal">0 egg</strong></div></div></section>
 </div>
 <div id="feedPage" hidden>
@@ -282,7 +282,7 @@ body details > summary:focus-visible, body select:focus-visible { outline:2px so
         <p id="accountEmail"></p>
     </div>
     <div class="account-controls">
-        <span class="account-version">Appversjon <strong id="appVersion">22.35</strong></span>
+        <span class="account-version">Appversjon <strong id="appVersion">22.36</strong></span>
         <button type="button" class="secondary small" id="checkUpdate">Se etter oppdateringer</button>
     </div>
     <p id="updateStatus" role="status" aria-live="polite"></p>
@@ -337,7 +337,7 @@ function syncStatus() { const el = $('syncStatus'); if (!el)
 function onSnapshot(ref, next, fail) { const key = ref.path, version = session; return firebaseSnapshot(ref, { includeMetadataChanges: true }, snap => { if (version !== session)
     return; syncStates.set(key, { pending: snap.metadata.hasPendingWrites, cache: snap.metadata.fromCache }); syncStatus(); next(snap); }, e => { if (version !== session)
     return; syncStates.set(key, { error: true }); syncStatus(); fail(e); }); }
-const APP_VERSION = '22.35';
+const APP_VERSION = '22.36';
 $('appVersion').textContent = APP_VERSION;
 function compareVerpVersions(a, b) { const parse = v => { if (!/^v?\d+(?:\.\d+)*$/i.test(v))
     throw Error('Ugyldig versjon'); return v.replace(/^v/i, '').split('.').map(Number); }; const x = parse(a), y = parse(b); for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -1798,14 +1798,22 @@ function drawStockOverview220(){
 }
 const overviewMap220={}; overviewCards220.forEach((x,i)=>{overviewMap220['c'+i]=x;});
 const extraCard220=document.createElement('section');extraCard220.className='card';extraCard220.innerHTML='<h2>Utestående betalinger</h2><div id="unpaid220">—</div><div class="mini" id="unpaidBreakdown2218"></div>';overviewRoot220.append(extraCard220);overviewMap220.unpaid=extraCard220;
-const trendCard220=document.createElement('section');trendCard220.className='card';trendCard220.innerHTML='<h2>Produksjonsutvikling</h2><div id="trendHome220">—</div>';overviewRoot220.append(trendCard220);overviewMap220.trend=trendCard220;
+const trendCard220=document.createElement('section');
+trendCard220.className='card';
+const productionHeading2236=document.createElement('h2');
+productionHeading2236.textContent='Produksjonsstatistikk';
+const productionHome2236=$('eggTrend220').cloneNode(true);
+productionHome2236.id='productionHome2236';
+trendCard220.append(productionHeading2236,productionHome2236);
+overviewRoot220.append(trendCard220);
+overviewMap220.trend=trendCard220;
 const prefsCard220=document.createElement('details');prefsCard220.className='card settings-fold';prefsCard220.innerHTML='<summary>Tilpass oversikt</summary><p class="mini">Velg kort og rekkefølge. Innstillingene følger brukerkontoen.</p><div id="overviewPrefs220"></div><label>Økonomi på oversikten<select id="overviewPeriod220"><option value="all">Totalt</option><option value="year">Hittil i år</option></select></label><fieldset class="overview-bin-settings"><legend>Egglagre på oversikten</legend><div id="overviewBins2228"></div><label><input type="checkbox" id="overviewShowBins2228">Vis beholdning per lager</label></fieldset><label>Vis beholdning for eggtype<select id="overviewType220"></select></label><p class="mini">Filtrerer bare tallene i Egglager-kortet på forsiden. Velg Alle eggtyper for å se hele beholdningen.</p><button class="wide" id="overviewSave220">Lagre oversikt</button><button type="button" class="secondary wide" id="overviewReset2231">Gjenopprett standardoversikt</button>'; $('customizePage').append(prefsCard220);
 let overviewPref220={order:overviewDefault220.slice(),period:'all'};
 function applyOverview220(v){overviewPref220={bins:Array.isArray(v?.bins)?[...new Set(v.bins.filter(id=>typeof id==='string'))]:Object.hasOwn(v||{},'bins')?null:v?.bin?[v.bin]:null,showBins:v?.showBins===true,type:v?.type||'',order:v&&Array.isArray(v.order)?Array.from(new Set(v.order.filter(k=>Object.prototype.hasOwnProperty.call(overviewMap220,k)))):overviewDefault220.slice(),period:v&&v.period==='year'?'year':'all'};drawOverview220();drawStockOverview220();overviewFinance220(financeLines());}
 function drawOverview220(){
     const root=$('overviewPrefs220');
     const available=Object.keys(overviewMap220);
-    const name=key=>key==='unpaid'?'Utestående betalinger':key==='trend'?'Produksjonsutvikling':overviewNames220[Number(key.slice(1))]||key;
+    const name=key=>key==='unpaid'?'Utestående betalinger':key==='trend'?'Produksjonsstatistikk':overviewNames220[Number(key.slice(1))]||key;
     root.replaceChildren();
     for(const key of [...overviewPref220.order,...available.filter(key=>!overviewPref220.order.includes(key))]){
         const card=overviewMap220[key];
@@ -1872,10 +1880,14 @@ function updateExtraOverview220(){
     const unpaid=outstandingOrders2218(orderRecords);
     $('unpaid220').textContent=unpaid.count+' ordre · '+moneyOrder.format((unpaid.open+unpaid.delivered)/100);
     $('unpaidBreakdown2218').textContent='Ikke utlevert: '+moneyOrder.format(unpaid.open/100)+' · Utlevert: '+moneyOrder.format(unpaid.delivered/100);
-function avg(n,offset){const a=new Date(),b=new Date();a.setDate(a.getDate()-offset-n+1);b.setDate(b.getDate()-offset);const rows=eggRecords.filter(r=>r.date>=dateLocal(a)&&r.date<=dateLocal(b));const days=new Set(rows.map(r=>r.date)).size;return {days:days,value:days?rows.reduce((x,r)=>x+r.count,0)/(statsIncludeMissing()?n:days):null};}const a=avg(7,0),b=avg(7,7),c=avg(30,0);const pct=a.days>=4&&b.days>=4&&b.value>0?(a.value/b.value-1)*100:null;const trend=pct===null?'For lite data til å beregne utvikling':(Math.abs(pct)<=5?'Stabil':pct>0?'Stigende':'Synkende')+' · '+pct.toFixed(1).replace('.',',')+' % mot forrige 7 dager';$('trendHome220').textContent=trend;const f=x=>x.value===null?'—':x.value.toFixed(1).replace('.',',');$('production7Avg').textContent=f(a);
-    $('production30Avg').textContent=f(c);
-    $('productionTrendLabel').textContent=trend;
-    $('productionTrendLabel').dataset.direction=pct===null||Math.abs(pct)<=5?'steady':pct>0?'up':'down';}
+function avg(n,offset){const a=new Date(),b=new Date();a.setDate(a.getDate()-offset-n+1);b.setDate(b.getDate()-offset);const rows=eggRecords.filter(r=>r.date>=dateLocal(a)&&r.date<=dateLocal(b));const days=new Set(rows.map(r=>r.date)).size;return {days:days,value:days?rows.reduce((x,r)=>x+r.count,0)/(statsIncludeMissing()?n:days):null};}const a=avg(7,0),b=avg(7,7),c=avg(30,0);const pct=a.days>=4&&b.days>=4&&b.value>0?(a.value/b.value-1)*100:null;const trend=pct===null?'For lite data til å beregne utvikling':(Math.abs(pct)<=5?'Stabil':pct>0?'Stigende':'Synkende')+' · '+pct.toFixed(1).replace('.',',')+' % mot forrige 7 dager';const f=x=>x.value===null?'—':x.value.toFixed(1).replace('.',',');for(const card of [$('eggTrend220'),productionHome2236]){
+        card.querySelector('[data-production-average="7"]').textContent=f(a);
+        card.querySelector('[data-production-average="30"]').textContent=f(c);
+        const label=card.querySelector('[data-production-trend]');
+        label.textContent=trend;
+        label.dataset.direction=pct===null||Math.abs(pct)<=5?'steady':pct>0?'up':'down';
+    }
+}
 drawOverview220();
 function salesTotals2235(orders,since,today) {
     const stats={orders:0,eggs:0,total:0,unpaid:0,products:new Map()};
