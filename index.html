@@ -144,6 +144,10 @@ input[type="date"] {
 .account-compact #updateStatus:empty { display:none }
 
 .data-safety-panel { border:1px solid #dce5d9; border-radius:9px; padding:10px 12px; margin-top:10px }
+
+#priceSettings fieldset { min-width:0; border:1px solid #dce5d9; border-radius:8px; margin:10px 0 0; padding:8px 10px }
+#priceSettings legend { font-weight:700 }
+#overviewPrefs220 select { width:100%; margin-top:8px }
 </style>
 <style>.colorDot2192{display:inline-block;width:14px;height:14px;border:1px solid #aab5aa;border-radius:50%;vertical-align:middle;margin-right:7px;flex:none}.picker2192{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.picker2192 select{flex:1;min-width:100px;width:auto}.picker2192 button{width:auto;font-size:13px}.picker2192[hidden]{display:none!important}.bird2192{padding:6px 0!important;margin:0!important}.breed2192>summary{background:#e9f3e8;padding:10px;border-radius:8px}.navtabs{bottom:0!important}</style><style>html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{margin:0;display:flex;flex-direction:column;height:100vh;max-height:100vh;height:100dvh;max-height:100dvh}body>header{position:relative!important;flex:none;top:auto}body>main{flex:1 1 0;min-height:0;width:100%;overflow-y:auto;overscroll-behavior-y:contain;padding-bottom:16px!important;-webkit-overflow-scrolling:touch}body>.navtabs{position:relative!important;inset:auto!important;transform:none!important;flex:none;margin:0 auto!important;width:100%;max-width:650px;box-sizing:border-box}body:has(#appContent[hidden])>.navtabs,html.verp-keyboard body>.navtabs{display:none!important}.stats2110 summary{font-weight:700;cursor:pointer}.stats2110 .entry{font-size:14px}.stats2110 .overview-tile{padding:10px}.stats2110 .num{font-size:22px}.stats2110 .bar{height:8px;background:#e4ebe2;border-radius:5px;overflow:hidden}.stats2110 .bar i{display:block;height:100%;background:#39865a}</style><style>
 #statsPage select{appearance:none;-webkit-appearance:none;background:#e9f3e8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23065337' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:42px;border:1px solid #bfd2bc;border-radius:14px;color:#10472f}
@@ -217,7 +221,7 @@ input[type="date"] {
         <p id="accountEmail"></p>
     </div>
     <div class="account-controls">
-        <span class="account-version">Appversjon <strong id="appVersion">22.30</strong></span>
+        <span class="account-version">Appversjon <strong id="appVersion">22.31</strong></span>
         <button type="button" class="secondary small" id="checkUpdate">Se etter oppdateringer</button>
     </div>
     <p id="updateStatus" role="status" aria-live="polite"></p>
@@ -272,7 +276,7 @@ function syncStatus() { const el = $('syncStatus'); if (!el)
 function onSnapshot(ref, next, fail) { const key = ref.path, version = session; return firebaseSnapshot(ref, { includeMetadataChanges: true }, snap => { if (version !== session)
     return; syncStates.set(key, { pending: snap.metadata.hasPendingWrites, cache: snap.metadata.fromCache }); syncStatus(); next(snap); }, e => { if (version !== session)
     return; syncStates.set(key, { error: true }); syncStatus(); fail(e); }); }
-const APP_VERSION = '22.30';
+const APP_VERSION = '22.31';
 $('appVersion').textContent = APP_VERSION;
 function compareVerpVersions(a, b) { const parse = v => { if (!/^v?\d+(?:\.\d+)*$/i.test(v))
     throw Error('Ugyldig versjon'); return v.replace(/^v/i, '').split('.').map(Number); }; const x = parse(a), y = parse(b); for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -778,7 +782,7 @@ function productRow(p = {}) { var _a; const row = document.createElement('detail
     l.textContent = label;
     l.append(input);
     row.append(l);
-} row.append(d); $('priceSettings').append(row); }
+} row.append(d); $('priceSettings').append(row); drawProductBins2231(row); }
 function refreshQuick() {
     const article = articleId224('quickKind212'), kg = Number($('quickUnit').value) || standardKg;
     $('quickUnit').hidden = !!article;
@@ -833,6 +837,7 @@ $('priceSettings').replaceChildren(); for (const [k, p] of Object.entries(basePr
     d.onclick = () => row.remove();
     row.append(l, i, d);
     $('priceSettings').append(row);
+    drawProductBins2231(row);
 } for (const p of customProducts)
     productRow(p);
     for(const row of $('priceSettings').children)row.open=openProducts.has(row.dataset.key);
@@ -844,6 +849,76 @@ $('priceSettings').replaceChildren(); for (const [k, p] of Object.entries(basePr
     sel.value = orderProducts[old] ? old : Object.keys(orderProducts)[0];
 } if(inventoryReady)renderInventory220();updateOrderForm(); renderOrders(); if (webCfg)
     drawWebProducts(true); }
+function drawProductBins2231(row){
+    let box=row.querySelector('[data-product-bins]');
+    if(box?.dataset.dirty==='true')return;
+    const product=row.dataset.key, recipe=catalogRows('recipe').find(entry=>entry.product===product);
+    const locations=bins();
+    const signature=JSON.stringify([locations.map(bin=>[bin.id,bin.name]),recipe?.bins,recipe?.eggSplit,inventoryReady]);
+    if(box?.dataset.signature===signature)return;
+    if(!box){box=document.createElement('fieldset');box.dataset.productBins='';row.append(box);}
+    box.dataset.signature=signature;
+    box.replaceChildren();
+    const title=document.createElement('legend');
+    title.textContent='Lagertrekk for egg';
+    box.append(title);
+    if(!inventoryReady){const hint=document.createElement('p');hint.textContent='Henter lagrene …';box.append(hint);return;}
+    const mode=document.createElement('select'), warehouse=document.createElement('select'), label=document.createElement('label');
+    mode.setAttribute('aria-label','Måte å trekke egg fra lager');
+    const hasPriority=!recipe?.eggSplit && recipe?.bins?.length>1;
+    if(hasPriority)mode.add(new Option('Behold eksisterende lagerrekkefølge','priority'));
+    mode.add(new Option('Trekk fra ett lager','one'));
+    if(locations.length>1 || recipe?.eggSplit)mode.add(new Option('Fast antall per lager (miks)','split'));
+    mode.value=recipe?.eggSplit?'split':hasPriority?'priority':'one';
+    mode.dataset.mode2231='';
+    for(const bin of locations)warehouse.add(new Option(bin.name,bin.id));
+    warehouse.value=locations.some(bin=>bin.id===recipe?.bins?.[0])?recipe.bins[0]:standardBin;
+    warehouse.dataset.bin2231='';
+    label.append('Lager',warehouse);
+    const distribution=document.createElement('div');
+    const hint=document.createElement('p');
+    hint.className='mini';hint.textContent='Oppgi egg per kartong. Summen må være lik antall egg i produktet.';
+    distribution.append(hint);
+    for(const bin of locations){
+        const count=document.createElement('input'), field=document.createElement('label');
+        count.type='number';count.min='0';count.max='1000';count.step='1';
+        count.dataset.splitBin2231=bin.id;
+        count.value=recipe?.eggSplit?.[bin.id]||0;
+        field.append(bin.name,count);distribution.append(field);
+    }
+    const show=()=>{label.hidden=mode.value!=='one';distribution.hidden=mode.value!=='split';};
+    box.oninput=()=>{box.dataset.dirty='true';show();};
+    mode.onchange=show;
+    box.append(mode,label,distribution);
+    show();
+}
+function productBinChanges2231(row, eggCount) {
+    const box=row.querySelector('[data-product-bins]'), product=row.dataset.key;
+    const current=catalogRows('recipe').find(recipe=>recipe.product===product);
+    if(box?.dataset.dirty!=='true'){
+        if(current?.eggSplit&&Object.values(current.eggSplit).reduce((a,b)=>a+b,0)!==eggCount){
+            row.open=true;
+            throw Error('Oppdater lagerfordelingen slik at den stemmer med antall egg i kartongen.');
+        }
+        return null;
+    }
+    const mode=box.querySelector('[data-mode2231]').value;
+    if(mode==='priority')return null;
+    const locations=new Set(bins().map(bin=>bin.id));
+    if(mode==='one'){
+        const id=box.querySelector('[data-bin2231]').value;
+        if(!locations.has(id))throw Error('Velg et aktivt egglager.');
+        return {product,bins:[id]};
+    }
+    const entries=[...box.querySelectorAll('[data-split-bin2231]')].map(input=>[input.dataset.splitBin2231,Number(input.value)]);
+    if(entries.some(([id,count])=>!Number.isSafeInteger(count)||count<0||(count>0&&!locations.has(id)))
+        || entries.reduce((total,[,count])=>total+count,0)!==eggCount){
+        row.open=true;
+        throw Error('Fordelingen på lagrene må være hele egg og summere til '+eggCount+' egg per kartong.');
+    }
+    const eggSplit=Object.fromEntries(entries.filter(([,count])=>count>0));
+    return {product,bins:Object.keys(eggSplit),eggSplit};
+}
 async function saveSettings2219(feedOnly) {
     if(!user)return;
     const button=$(feedOnly?'saveDefaultsTop':'saveDefaults');
@@ -876,7 +951,26 @@ async function saveSettings2219(feedOnly) {
     button.disabled=true;
     status.textContent='Lagrer …';
     try{
-        await setDoc(ref,changes,{merge:true});
+        const countByProduct=feedOnly?{}:{...Object.fromEntries(Object.entries(baseProducts).map(([id,p])=>[id,p.eggs])),...Object.fromEntries(changes.customProducts.map(p=>[p.id,p.eggs]))};
+        const rows=feedOnly?[]:[...$('priceSettings').children];
+        const binChanges=rows.map(row=>productBinChanges2231(row,countByProduct[row.dataset.key])).filter(Boolean);
+        if(binChanges.length){
+            const batch=writeBatch(db);
+            guard220(batch);
+            batch.set(ref,changes,{merge:true});
+            for(const change of binChanges){
+                const current=catalogRows('recipe').find(recipe=>recipe.product===change.product);
+                batch.set(ref21('inventory220','product_'+change.product),{
+                    kind:'recipe',types:current?.types||[],materials:current?.materials||{},...change,...meta21()
+                });
+            }
+            await batch.commit();
+            for(const row of rows){
+                const box=row.querySelector('[data-product-bins]');
+                if(box)delete box.dataset.dirty;
+                drawProductBins2231(row);
+            }
+        }else await setDoc(ref,changes,{merge:true});
         status.textContent=feedOnly?'Fôrenheter lagret.':'Produkter og priser lagret.';
     }catch(error){status.textContent='Kunne ikke lagre: '+(error.code||error.message);}
     finally{button.disabled=false;}
@@ -1075,6 +1169,9 @@ function allocate220(lines, available, recipes, stockLocations = [], routes = {}
     for (const line of lines) {
         const recipe=recipes.find(r=>r.product===line.id), locations=recipe?.bins?.length?recipe.bins:[standardBin];
         const types=recipe?.types || [];
+        const split=recipe?.eggSplit;
+        if(split&&(locations.some(bin=>!Number.isSafeInteger(split[bin])||split[bin]<1)||Object.values(split).reduce((sum,count)=>sum+count,0)!==line.eggs))
+            throw Error('Lagerfordelingen stemmer ikke med antall egg per kartong. Oppdater produktet under Tilpass.');
         let need=line.eggs*line.packs;
         let fallback;
 
@@ -1082,16 +1179,26 @@ function allocate220(lines, available, recipes, stockLocations = [], routes = {}
             const storedTypes=stockLocations.find(location=>location.id===bin)?.saleTypes || [];
             const binTypes=storedTypes.length?[...new Set([...storedTypes,...Object.keys(routes).filter(type=>routes[type]===bin)])]:[];
             const allowed=types.length && binTypes.length ? types.filter(type=>binTypes.includes(type)) : types.length ? types : binTypes;
-            if(types.length && binTypes.length && !allowed.length)continue;
+            if(types.length && binTypes.length && !allowed.length){
+                if(split)throw Error('Et lager i miksen tillater ingen av eggtypene for dette produktet.');
+                continue;
+            }
+            let fromBin=split?split[bin]*line.packs:need;
             fallback ??= stockKey(bin,allowed[0]||'');
             const keys=Object.keys(available.egg).filter(k=>{
                 const [location,type]=JSON.parse(k);
                 return location===bin && (!allowed.length||allowed.includes(type)||(bin===standardBin&&!type&&!types.length));
             });
             for (const key of keys) {
-                const take=Math.min(need,Math.max(0,(available.egg[key]||0)-(egg[key]||0)));
+                const take=Math.min(fromBin,Math.max(0,(available.egg[key]||0)-(egg[key]||0)));
                 if(take) addQuantity(egg,key,take);
+                fromBin-=take;
                 need-=take;
+            }
+            if(split&&fromBin>0){
+                shortage=true;
+                addQuantity(egg,stockKey(bin,allowed[0]||''),fromBin);
+                need-=fromBin;
             }
         }
         if(need){
@@ -1254,12 +1361,13 @@ function renderInventory220(){
     }
     for(const order of orderRecords.filter(activeAllocation)) for(const [id,n] of Object.entries(order.draw220?.supply||{}))row21($('materialHistory220'),order.date+' · '+(allArticles.find(x=>x.id===id)?.name||'Artikkel')+ ' · '+articleLabel2215(allArticles.find(x=>x.id===id),-n)+' · Reservert til '+order.customer);
     renderRecipe220();
+    for(const row of $('priceSettings').children)drawProductBins2231(row);
 }
 let recipeSignature220;
 function renderRecipe220(){
     const product=$('recipeProduct220').value,recipe=catalogRows('recipe').find(r=>r.product===product);
-    const locations=bins(), articles=activeArticles223();
-    const signature=JSON.stringify([house?.id,product,recipe,locations,articles]);
+    const articles=activeArticles223();
+    const signature=JSON.stringify([house?.id,product,recipe,articles]);
     if(signature===recipeSignature220)return;
     recipeSignature220=signature;
     const root=$('recipeInputs220');
@@ -1277,11 +1385,6 @@ function renderRecipe220(){
         input.type='number';input.min='0';input.max=String(max);input.step=step;
         input.dataset[key]=id;input.value=value;
         label.append(name,input);field.append(label);
-    }
-    if(locations.length>1){
-        const priority=group('Hvor skal eggene tas fra?','1 brukes først, deretter 2 og 3. Sett 0 på lagre som skal hoppes over.');
-        for(const bin of locations)
-            numberRow(priority,bin.name,'bin',bin.id,(recipe?.bins||[standardBin]).indexOf(bin.id)+1,100);
     }
     if(articles.length){
         const packaging=group('Forbruksartikler','Antall som skal trekkes per pakning. La stå på 0 for varer som ikke brukes.');
@@ -1464,15 +1567,12 @@ async function saveArticleMovement224(id, type, count, price, date, note = '') {
 $('recipeProduct220').onchange=renderRecipe220;
 form21('recipe220',async()=>{
     const root=$('recipeInputs220'),product=$('recipeProduct220').value;
-    const selected=[...root.querySelectorAll('[data-bin]')].filter(i=>Number(i.value)>0).sort((a,b)=>Number(a.value)-Number(b.value));
-    const locations=bins();
-    if(!product||(locations.length>1&&!selected.length)||new Set(selected.map(i=>Number(i.value))).size!==selected.length)throw Error('Velg produkt og minst ett lager med unik prioritet.');
+    if(!product)throw Error('Velg salgsprodukt.');
+    const current=catalogRows('recipe').find(recipe=>recipe.product===product);
     const materials=Object.fromEntries([...root.querySelectorAll('[data-article]')].filter(i=>Number(i.value)>0).map(i=>[i.dataset.article,normalizeArticle2215(activeArticles223().find(article=>article.id===i.dataset.article),Number(i.value))]));
-    const types=catalogRows('recipe').find(recipe=>recipe.product===product)?.types || [];
-    const selectedBins=locations.length===1?[locations[0].id]:selected.map(i=>i.dataset.bin);
     const batch = writeBatch(db);
     guard220(batch);
-    batch.set(ref21('inventory220','product_'+product),{kind:'recipe',product,bins:selectedBins,types,materials,...meta21()});
+    batch.set(ref21('inventory220','product_'+product),{kind:'recipe',product,bins:current?.bins||[standardBin],types:current?.types||[],materials,...(current?.eggSplit?{eggSplit:current.eggSplit}:{}),...meta21()});
     await batch.commit();
 });
 async function changeOrder220(o,fn){
@@ -1541,6 +1641,7 @@ async function archiveBin227(bin) {
     if (Object.entries(balances220().egg).some(([key,qty])=>JSON.parse(key)[0]===bin.id && qty!==0))
         throw Error('Lageret må være tomt. Flytt eggene eller korriger beholdningen før du fjerner lageret.');
     const linked=catalogRows('recipe').filter(recipe=>recipe.bins?.includes(bin.id));
+    if(linked.some(recipe=>recipe.eggSplit?.[bin.id]>0))throw Error('Endre lagerfordelingen for salgsproduktet under Tilpass før du fjerner dette lageret.');
     const fallsBack=linked.some(recipe=>recipe.bins.length===1);
     const message='Fjerne «'+bin.name+'» fra lagerlisten? Historikken beholdes.'
         +(linked.length?' Lageret fjernes også fra produktkoblingene.':'')
@@ -1637,14 +1738,64 @@ function drawStockOverview220(){
 const overviewMap220={}; overviewCards220.forEach((x,i)=>{overviewMap220['c'+i]=x;});
 const extraCard220=document.createElement('section');extraCard220.className='card';extraCard220.innerHTML='<h2>Utestående betalinger</h2><div id="unpaid220">—</div><div class="mini" id="unpaidBreakdown2218"></div>';overviewRoot220.append(extraCard220);overviewMap220.unpaid=extraCard220;
 const trendCard220=document.createElement('section');trendCard220.className='card';trendCard220.innerHTML='<h2>Produksjonsutvikling</h2><div id="trendHome220">—</div>';overviewRoot220.append(trendCard220);overviewMap220.trend=trendCard220;
-const prefsCard220=document.createElement('section');prefsCard220.className='card';prefsCard220.innerHTML='<h2>Tilpass oversikt</h2><p class="mini">Velg kort og rekkefølge. Innstillingene følger brukerkontoen.</p><div id="overviewPrefs220"></div><label>Økonomi på oversikten<select id="overviewPeriod220"><option value="all">Totalt</option><option value="year">Hittil i år</option></select></label><fieldset class="overview-bin-settings"><legend>Egglagre på oversikten</legend><div id="overviewBins2228"></div><label><input type="checkbox" id="overviewShowBins2228">Vis beholdning per lager</label></fieldset><label>Eggtype på oversikten<select id="overviewType220"></select></label><button class="wide" id="overviewSave220">Lagre oversikt</button>'; $('customizePage').append(prefsCard220);
+const prefsCard220=document.createElement('section');prefsCard220.className='card';prefsCard220.innerHTML='<h2>Tilpass oversikt</h2><p class="mini">Velg kort og rekkefølge. Innstillingene følger brukerkontoen.</p><div id="overviewPrefs220"></div><label>Økonomi på oversikten<select id="overviewPeriod220"><option value="all">Totalt</option><option value="year">Hittil i år</option></select></label><fieldset class="overview-bin-settings"><legend>Egglagre på oversikten</legend><div id="overviewBins2228"></div><label><input type="checkbox" id="overviewShowBins2228">Vis beholdning per lager</label></fieldset><label>Vis beholdning for eggtype<select id="overviewType220"></select></label><p class="mini">Filtrerer bare tallene i Egglager-kortet på forsiden. Velg Alle eggtyper for å se hele beholdningen.</p><button class="wide" id="overviewSave220">Lagre oversikt</button><button type="button" class="secondary wide" id="overviewReset2231">Gjenopprett standardoversikt</button>'; $('customizePage').append(prefsCard220);
 let overviewPref220={order:overviewDefault220.slice(),period:'all'};
 function applyOverview220(v){overviewPref220={bins:Array.isArray(v?.bins)?[...new Set(v.bins.filter(id=>typeof id==='string'))]:Object.hasOwn(v||{},'bins')?null:v?.bin?[v.bin]:null,showBins:v?.showBins===true,type:v?.type||'',order:v&&Array.isArray(v.order)?Array.from(new Set(v.order.filter(k=>Object.prototype.hasOwnProperty.call(overviewMap220,k)))):overviewDefault220.slice(),period:v&&v.period==='year'?'year':'all'};drawOverview220();drawStockOverview220();overviewFinance220(financeLines());}
-function drawOverview220(){const keys=overviewPref220.order.concat(Object.keys(overviewMap220).filter(k=>!overviewPref220.order.includes(k)));const root=$('overviewPrefs220');root.replaceChildren();keys.forEach(k=>{const card=overviewMap220[k];overviewRoot220.append(card);card.style.display=overviewPref220.order.includes(k)?'':'none';const row=document.createElement('div');row.className='menu211row';const label=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.checked=overviewPref220.order.includes(k);check.onchange=()=>{overviewPref220.order=check.checked?overviewPref220.order.concat(k):overviewPref220.order.filter(x=>x!==k);drawOverview220();};label.append(check,document.createTextNode(k==='unpaid'?'Utestående betalinger':k==='trend'?'Produksjonsutvikling':overviewNames220[Number(k.slice(1))]||k));row.append(label);[-1,1].forEach(d=>{const b=document.createElement('button');b.className='secondary';b.textContent=d<0?'↑':'↓';const i=overviewPref220.order.indexOf(k);b.disabled=i<0||i+d<0||i+d>=overviewPref220.order.length;b.onclick=()=>{const a=overviewPref220.order;const tmp=a[i];a[i]=a[i+d];a[i+d]=tmp;drawOverview220();};row.append(b);});root.append(row);});$('overviewPeriod220').value=overviewPref220.period;}
+function drawOverview220(){
+    const root=$('overviewPrefs220');
+    const available=Object.keys(overviewMap220);
+    const name=key=>key==='unpaid'?'Utestående betalinger':key==='trend'?'Produksjonsutvikling':overviewNames220[Number(key.slice(1))]||key;
+    root.replaceChildren();
+    for(const key of [...overviewPref220.order,...available.filter(key=>!overviewPref220.order.includes(key))]){
+        const card=overviewMap220[key];
+        overviewRoot220.append(card);
+        card.style.display=overviewPref220.order.includes(key)?'':'none';
+    }
+    overviewPref220.order.forEach((key,index)=>{
+        const row=document.createElement('div'), label=document.createElement('span');
+        row.className='menu211row';
+        label.textContent=name(key);
+        row.append(label);
+        for(const delta of [-1,1]){
+            const target=index+delta;
+            btn21(row,delta<0?'↑':'↓',()=>{
+                const order=[...overviewPref220.order];
+                [order[index],order[target]]=[order[target],order[index]];
+                overviewPref220.order=order;
+                drawOverview220();
+            });
+            row.lastElementChild.disabled=target<0||target>=overviewPref220.order.length;
+            row.lastElementChild.setAttribute('aria-label',(delta<0?'Flytt opp: ':'Flytt ned: ')+name(key));
+        }
+        btn21(row,'Fjern',()=>{overviewPref220.order=overviewPref220.order.filter(value=>value!==key);drawOverview220();});
+        root.append(row);
+    });
+    const choices=available.filter(key=>!overviewPref220.order.includes(key));
+    if(choices.length){
+        const add=document.createElement('select');
+        add.setAttribute('aria-label','Legg til oversiktskort');
+        add.append(new Option('Legg til oversiktskort',''),...choices.map(key=>new Option(name(key),key)));
+        add.onchange=()=>{if(add.value){overviewPref220.order.push(add.value);drawOverview220();}};
+        root.append(add);
+    }
+    $('overviewPeriod220').value=overviewPref220.period;
+}
 $('overviewShowBins2228').onchange=()=>{overviewPref220.showBins=$('overviewShowBins2228').checked;drawStockOverview220();};
 $('overviewType220').onchange=()=>{overviewPref220.type=$('overviewType220').value;drawStockOverview220();};
 $('overviewPeriod220').onchange=()=>{overviewPref220.period=$('overviewPeriod220').value;overviewFinance220(financeLines());};
 $('overviewSave220').onclick=async()=>{if(!user)return;try{await setDoc(doc(db,'users',user.uid),{overview220:overviewPref220},{merge:true});msg('Oversikt lagret.',true);}catch(e){msg('Kunne ikke lagre oversikt: '+e.message);}};
+$('overviewReset2231').onclick=async()=>{
+    if(!user)return;
+    const defaults={order:overviewDefault220.slice(),period:'all',bins:null,type:'',showBins:false};
+    const button=$('overviewReset2231');
+    button.disabled=true;
+    try{
+        await setDoc(doc(db,'users',user.uid),{overview220:defaults},{merge:true});
+        applyOverview220(defaults);
+        msg('Standardoversikten er gjenopprettet.',true);
+    }catch(error){msg('Kunne ikke gjenopprette oversikten: '+error.message);}
+    finally{button.disabled=false;}
+};
 function overviewFinance220(lines){if(overviewPref220.period==='year')lines=lines.filter(r=>String(r.date||'').slice(0,4)===dateLocal().slice(0,4)&&r.date<=dateLocal());const i=lines.filter(r=>r.type==='income').reduce((n,r)=>n+r.amount,0),e=lines.filter(r=>r.type==='expense').reduce((n,r)=>n+r.amount,0);$('ovIncome').textContent=fmtKr(i);$('ovExpense').textContent=fmtKr(e);$('ovNet').textContent=fmtKr(i-e);}
 function outstandingOrders2218(orders) {
     const totals = {open:0, delivered:0, count:0};
