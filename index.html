@@ -221,7 +221,7 @@ input[type="date"] {
         <p id="accountEmail"></p>
     </div>
     <div class="account-controls">
-        <span class="account-version">Appversjon <strong id="appVersion">22.31</strong></span>
+        <span class="account-version">Appversjon <strong id="appVersion">22.32</strong></span>
         <button type="button" class="secondary small" id="checkUpdate">Se etter oppdateringer</button>
     </div>
     <p id="updateStatus" role="status" aria-live="polite"></p>
@@ -276,7 +276,7 @@ function syncStatus() { const el = $('syncStatus'); if (!el)
 function onSnapshot(ref, next, fail) { const key = ref.path, version = session; return firebaseSnapshot(ref, { includeMetadataChanges: true }, snap => { if (version !== session)
     return; syncStates.set(key, { pending: snap.metadata.hasPendingWrites, cache: snap.metadata.fromCache }); syncStatus(); next(snap); }, e => { if (version !== session)
     return; syncStates.set(key, { error: true }); syncStatus(); fail(e); }); }
-const APP_VERSION = '22.31';
+const APP_VERSION = '22.32';
 $('appVersion').textContent = APP_VERSION;
 function compareVerpVersions(a, b) { const parse = v => { if (!/^v?\d+(?:\.\d+)*$/i.test(v))
     throw Error('Ugyldig versjon'); return v.replace(/^v/i, '').split('.').map(Number); }; const x = parse(a), y = parse(b); for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -690,7 +690,7 @@ function renderTodayBreakdown() {
     $('todayBreakdownTotal').textContent = `${total} egg`;
 }
 function listenHouseFlags(id) { if (houseUnsub)
-    houseUnsub(); saleReady = false; houseUnsub = onSnapshot(doc(db, "henhouses", id), snap => { var _a, _b; eggRoutes = snap.data()?.eggRoutes || {}; saleFlags = ((_a = snap.data()) === null || _a === void 0 ? void 0 : _a.saleFlags) || {}; feedCatalog212 = ((_b = snap.data()) === null || _b === void 0 ? void 0 : _b.feedCatalog212) || {}; drawFeed21(); refreshFeedLabels212(); saleReady = !snap.metadata.fromCache; renderStock(); renderOrders(); }, e => { saleReady = false; msg("Kunne ikke hente salgslagerinnstillinger: " + e.code); }); }
+    houseUnsub(); saleReady = false; houseUnsub = onSnapshot(doc(db, "henhouses", id), snap => { var _a, _b; eggRoutes = snap.data()?.eggRoutes || {}; saleFlags = ((_a = snap.data()) === null || _a === void 0 ? void 0 : _a.saleFlags) || {}; feedCatalog212 = ((_b = snap.data()) === null || _b === void 0 ? void 0 : _b.feedCatalog212) || {}; drawFeed21(); refreshFeedLabels212(); saleReady = !snap.metadata.fromCache && !snap.metadata.hasPendingWrites; publishWait(); renderStock(); renderOrders(); }, e => { saleReady = false; msg("Kunne ikke hente salgslagerinnstillinger: " + e.code); }); }
 function listenEggs(houseId) {
     listenHouseFlags(houseId);
     if (unsubscribe)
@@ -1234,7 +1234,7 @@ function listenInventory220(id){
         if(house?.id!==id)return;
         inventoryRows=snap.docs.map(d=>({...d.data(),id:d.id}));
         inventoryReady=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites;
-        renderInventory220();renderFinance();
+        renderInventory220();renderFinance();publishWait();
     },e=>{inventoryReady=false;msg(e.message);});
 }
 function fill220(id, options) {
@@ -2121,19 +2121,74 @@ function pickupRow(value = '', publish = false, mapAddress = '') {
 }
 $("addPickup").onclick = () => pickupRow();
 let waitReady = new Set(), waitTimer = null, lastWait = "";
-function publishWait() { clearTimeout(waitTimer); if (!house || !(webGate === null || webGate === void 0 ? void 0 : webGate.enabled) || !(webCfg === null || webCfg === void 0 ? void 0 : webCfg.open) || waitReady.size !== 3)
-    return; const id = house.id, v = session; waitTimer = setTimeout(async () => { var _a; if (v !== session || (house === null || house === void 0 ? void 0 : house.id) !== id || !(webGate === null || webGate === void 0 ? void 0 : webGate.enabled))
-    return; const daily = orderDaily(), available = Math.max(0, stockAvailable()), pending = orderRecords.filter(o => o.status === 'open' && !o.stockDeducted).reduce((n, o) => n + o.eggs, 0); const estimate = { balance: Math.max(-10000000, Math.min(10000000, available - pending)), daily: daily ? Math.min(10000000, daily) : 0 }; const key = dateLocal() + JSON.stringify(estimate); if (key === lastWait && Date.now() - (((_a = webCfg.estimateAt) === null || _a === void 0 ? void 0 : _a.seconds) || 0) * 1000 < 3600000)
-    return; try {
-    await setDoc(doc(db, 'webShops', id), { estimate, estimateAt: serverTimestamp() }, { merge: true });
-    if (v === session) {
-        lastWait = key;
-        webCfg.estimateAt = { seconds: Date.now() / 1000 };
+function orderForecast2232() {
+    if(!stockEnabled())return null;
+    const locations=bins(), rawEgg=balances220().egg;
+    const date=new Date();
+    date.setDate(date.getDate()-29);
+    const since=dateLocal(date),today=dateLocal(),days=new Set(),production={};
+    const activeBins=new Set(locations.map(bin=>bin.id));
+    for(const row of eggRecords){
+        if(row.historical214||row.date<since||row.date>today)continue;
+        days.add(row.date);
+        if(row.saleEligible===false)continue;
+        const bin=row.bin220&&!activeBins.has(row.bin220)?standardBin:row.bin220;
+        const key=bin?stockKey(bin,row.category):legacyKey;
+        addQuantity(production,key,row.count);
     }
+    const products=webCfg.products||[];
+    const queue=orderRecords.filter(order=>order.status==='open'&&!order.stockDeducted)
+        .sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0)||a.id.localeCompare(b.id))
+        .map(order=>({lines:productLines220(order).map(({id,eggs,packs})=>({id,eggs,packs}))}));
+    if(queue.length>200||Object.keys(rawEgg).length>1000||locations.length>200||Object.keys(production).length>1000)return null;
+    const ids=new Set([...products.map(p=>p.id),...queue.flatMap(order=>order.lines.map(line=>line.id))]);
+    const recipes=catalogRows('recipe').filter(recipe=>ids.has(recipe.product));
+    const binIds=new Map(locations.map((bin,index)=>[bin.id,index===0?standardBin:'b'+index]));
+    const typeIds=new Map([['','']]);
+    function codeType(name){
+        if(!typeIds.has(name))typeIds.set(name,'t'+typeIds.size);
+        return typeIds.get(name);
+    }
+    function convertPool(pool){
+        const values={};
+        for(const [key,qty] of Object.entries(pool)){
+            const [bin,type]=JSON.parse(key);
+            if(binIds.has(bin))values[stockKey(binIds.get(bin),codeType(type))]=qty;
+        }
+        return values;
+    }
+    const egg=convertPool(rawEgg);
+    const rates=days.size<7?{}:convertPool(Object.fromEntries(Object.entries(production)
+        .filter(([,qty])=>qty>0).map(([key,qty])=>[key,qty/days.size])));
+    if(recipes.length>200)return null;
+    const encodedRecipes=[];
+    for(const recipe of recipes){
+        if(recipe.bins.some(id=>!binIds.has(id)))return null;
+        encodedRecipes.push({product:recipe.product,bins:recipe.bins.map(id=>binIds.get(id)),types:(recipe.types||[]).map(codeType),
+            ...(recipe.eggSplit?{eggSplit:Object.fromEntries(Object.entries(recipe.eggSplit).map(([id,count])=>[binIds.get(id),count]))}:{})});
+    }
+    const stockLocations=locations.map(bin=>({id:binIds.get(bin.id),saleTypes:(bin.saleTypes||[]).map(codeType)}));
+    const routes=Object.fromEntries(Object.entries(eggRoutes).filter(([,bin])=>binIds.has(bin)).map(([type,bin])=>[codeType(type),binIds.get(bin)]));
+    const forecast={egg,rates,recipes:encodedRecipes,stockLocations,routes,queue,products:Object.fromEntries(products.map(p=>[p.id,p.eggs]))};
+    return JSON.stringify(forecast).length<=80000?forecast:null;
 }
-catch (e) {
-    console.warn('Ventetid kunne ikke publiseres', e);
-} }, 800); }
+function publishWait() {
+    clearTimeout(waitTimer);
+    if(!house||!webGate?.enabled||!webCfg?.open||waitReady.size!==3||!inventoryReady||!saleReady)return;
+    const id=house.id,v=session;
+    waitTimer=setTimeout(async()=>{
+        if(v!==session||house?.id!==id||!webGate?.enabled||!webCfg?.open||waitReady.size!==3||!inventoryReady||!saleReady)return;
+        try{
+            const forecast=orderForecast2232(),key=dateLocal()+JSON.stringify(forecast);
+            if(key===lastWait&&Date.now()-(webCfg.estimateAt?.seconds||0)*1000<3600000)return;
+            await setDoc(doc(db,'webShops',id),{stockForecast:forecast,estimateAt:serverTimestamp()},{merge:true});
+            if(v===session&&house?.id===id){
+                lastWait=key;
+                webCfg.estimateAt={seconds:Date.now()/1000};
+            }
+        }catch(error){console.warn('Ventetid kunne ikke publiseres',error);}
+    },800);
+}
 function waitSnapshot(key, snap) { if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites)
     waitReady.add(key);
 else
