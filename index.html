@@ -282,7 +282,7 @@ body details > summary:focus-visible, body select:focus-visible { outline:2px so
         <p id="accountEmail"></p>
     </div>
     <div class="account-controls">
-        <span class="account-version">Appversjon <strong id="appVersion">22.40</strong></span>
+        <span class="account-version">Appversjon <strong id="appVersion">22.41</strong></span>
         <button type="button" class="secondary small" id="checkUpdate">Se etter oppdateringer</button>
     </div>
     <p id="updateStatus" role="status" aria-live="polite"></p>
@@ -337,7 +337,7 @@ function syncStatus() { const el = $('syncStatus'); if (!el)
 function onSnapshot(ref, next, fail) { const key = ref.path, version = session; return firebaseSnapshot(ref, { includeMetadataChanges: true }, snap => { if (version !== session)
     return; syncStates.set(key, { pending: snap.metadata.hasPendingWrites, cache: snap.metadata.fromCache }); syncStatus(); next(snap); }, e => { if (version !== session)
     return; syncStates.set(key, { error: true }); syncStatus(); fail(e); }); }
-const APP_VERSION = '22.40';
+const APP_VERSION = '22.41';
 $('appVersion').textContent = APP_VERSION;
 function compareVerpVersions(a, b) { const parse = v => { if (!/^v?\d+(?:\.\d+)*$/i.test(v))
     throw Error('Ugyldig versjon'); return v.replace(/^v/i, '').split('.').map(Number); }; const x = parse(a), y = parse(b); for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -2254,13 +2254,13 @@ function orderForecast2232() {
     const date=new Date();
     date.setDate(date.getDate()-29);
     const since=dateLocal(date),today=dateLocal(),days=new Set(),production={};
-    const activeBins=new Set(locations.map(bin=>bin.id));
     for(const row of eggRecords){
         if(row.historical214||row.date<since||row.date>today)continue;
         days.add(row.date);
-        if(row.saleEligible===false)continue;
-        const bin=row.bin220&&!activeBins.has(row.bin220)?standardBin:row.bin220;
-        const key=bin?stockKey(bin,row.category):legacyKey;
+        if(row.saleEligible===false || (Object.hasOwn(saleFlags,row.category)&&saleFlags[row.category]===false))continue;
+        // Project production into today's egg routes without rewriting recorded stock movements.
+        const bin=registrationBin2226(row.category,locations,eggRoutes);
+        const key=stockKey(bin,row.category);
         addQuantity(production,key,row.count);
     }
     const products=webCfg.products||[];
