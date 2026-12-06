@@ -282,7 +282,7 @@ body details > summary:focus-visible, body select:focus-visible { outline:2px so
         <p id="accountEmail"></p>
     </div>
     <div class="account-controls">
-        <span class="account-version">Appversjon <strong id="appVersion">22.39</strong></span>
+        <span class="account-version">Appversjon <strong id="appVersion">22.40</strong></span>
         <button type="button" class="secondary small" id="checkUpdate">Se etter oppdateringer</button>
     </div>
     <p id="updateStatus" role="status" aria-live="polite"></p>
@@ -337,7 +337,7 @@ function syncStatus() { const el = $('syncStatus'); if (!el)
 function onSnapshot(ref, next, fail) { const key = ref.path, version = session; return firebaseSnapshot(ref, { includeMetadataChanges: true }, snap => { if (version !== session)
     return; syncStates.set(key, { pending: snap.metadata.hasPendingWrites, cache: snap.metadata.fromCache }); syncStatus(); next(snap); }, e => { if (version !== session)
     return; syncStates.set(key, { error: true }); syncStatus(); fail(e); }); }
-const APP_VERSION = '22.39';
+const APP_VERSION = '22.40';
 $('appVersion').textContent = APP_VERSION;
 function compareVerpVersions(a, b) { const parse = v => { if (!/^v?\d+(?:\.\d+)*$/i.test(v))
     throw Error('Ugyldig versjon'); return v.replace(/^v/i, '').split('.').map(Number); }; const x = parse(a), y = parse(b); for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -3166,7 +3166,7 @@ finally {
 } };
 function flockAge(birth) { if (!birth)
     return null; const days = (Date.parse(dateLocal()) - Date.parse(birth)) / 86400000; return Number.isFinite(days) && days >= 0 ? Math.floor(days / 7) : null; }
-const standardBreeds = ['Lohmann Brown', 'Lohmann LSL', 'Cream Legbar', 'Marans', 'Rhode Island Red', 'Brahma', 'Sussex', 'Plymouth Rock', 'Australorps', 'Orpington', 'Wyandotte', 'Silkehøns', 'Serama', 'Italiener', 'Araucana'];
+const standardBreeds = ['Lohmann Brown', 'Lohmann LSL', 'Cream Legbar', 'Marans', 'Rhode Island Red', 'Brahma', 'Sussex', 'Plymouth Rock', 'Australorps', 'Orpington', 'Wyandotte', 'Dverg Cochin', 'Silkehøns', 'Serama', 'Italiener', 'Araucana'];
 const speciesBreeds = { chicken: standardBreeds, duck: ['Moskusand', 'Pekingand', 'Indisk løpeand', 'Khaki Campbell', 'Rouenand', 'Svensk blåand'], quail: ['Japansk vaktel', 'Kinesisk dvergvaktel'] };
 const speciesName = { chicken: 'Høns', duck: 'Ender', quail: 'Vaktel' };
 function refreshBreeds() { for (const k of ['flock', 'hatch']) {
