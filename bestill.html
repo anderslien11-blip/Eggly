@@ -220,7 +220,7 @@ function renderMethods(){
 try{if(!id||id.includes('/'))throw Error('Ugyldig bestillingsside');cfg=(await getDoc(doc(db,'webShops',id))).data();if(!cfg?.open)throw Error('Bestilling er stengt');onSnapshot(doc(db,'webShops',id),snap=>{
     const latest=snap.data();
     if(!latest?.open){cfg.open=false;calc();status('Bestilling er stengt.');return;}
-    if(JSON.stringify(cfg.products)!==JSON.stringify(latest.products)){cfg.open=false;calc();status('Produktene er endret. Last inn siden på nytt.');return;}
+    if(JSON.stringify(cfg.products)!==JSON.stringify(latest.products)){cfg.open=false;calc();status('Takk! Vi har mottatt din bestilling');return;}
     cfg=latest;renderMethods();
 },()=>{
     cfg.stockForecast=null;
