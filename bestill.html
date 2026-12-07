@@ -29,7 +29,7 @@ input[type="date"] {
 }
 
 .panel label { min-width: 0; }
-.slotChoice{border:1px solid #dce5dc;border-radius:10px;padding:12px}.slotChoice input{display:inline;width:auto;margin-right:8px}.slotChoice p{font-weight:400}.soldOut strong{color:#aa2525}</style></head><body><main><header><img src="verp-hvit.png" alt="VERP"><h1>VERP Nettbestilling</h1></header><section id="shop" hidden><p class="fine" style="margin-bottom:4px">Du bestiller egg fra:</p><h2 id="name"></h2><p id="info"></p><form id="order"><div class="panel"><h3>Velg produkter</h3><div id="products"></div><p id="wait" class="fine" aria-live="polite"></p><div class="total" id="total" aria-live="polite"></div></div><div class="panel"><h3>Kontakt og levering</h3><label>Navn<input id="customer" required maxlength="100" autocomplete="name"></label><label>Telefon<input id="phone" type="tel" required maxlength="30" autocomplete="tel"></label><label>Mottak<select id="method"></select></label><label id="pickupBox" hidden>Hentested<select id="pickupPlace"></select></label><div id="addressBox" hidden><label>Gateadresse, postnummer og poststed<input id="address" maxlength="200" autocomplete="street-address"></label><p class="fine">Levering er begrenset til selgers nærområde, og kan ikke garanteres.</p></div><section hidden id="slotBox"><h3 id="slotHeading"></h3><div id="slotOptions"></div></section><label>Kommentar<textarea id="note" maxlength="150" rows="3"></textarea></label><p class="fine">Bestillingen er en forespørsel. Kontaktopplysninger brukes til å håndtere bestillingen.</p><button id="send">Send forespørsel</button><button type="button" id="retrySend" hidden>Sjekk forrige innsending</button></div></form></section><p id="status" role="status"></p></main><script type="module">import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js';
+.slotChoice{border:1px solid #dce5dc;border-radius:10px;padding:12px}.slotChoice input{display:inline;width:auto;margin-right:8px}.slotChoice p{font-weight:400}.soldOut strong{color:#aa2525}.receiptMethods{padding:0;border:0;margin:12px 0;min-width:0}.receiptMethods legend{font-weight:600}.receiptMethods label{display:flex;align-items:center;gap:10px;border:1px solid #b7c8ba;border-radius:9px;padding:10px;margin:6px 0}.receiptMethods input[type=radio]{width:auto;margin:0}.slotChoice.soldOut{display:block;color:#9e201c;background:#fff2f1;border:2px solid #b93430}.slotChoice.soldOut p:last-child{font-weight:600}</style></head><body><main><header><img src="verp-hvit.png" alt="VERP"><h1>VERP Nettbestilling</h1></header><section id="shop" hidden><p class="fine" style="margin-bottom:4px">Du bestiller egg fra:</p><h2 id="name"></h2><p id="info"></p><form id="order"><div class="panel"><h3>Velg produkter</h3><div id="products"></div><p id="wait" class="fine" aria-live="polite"></p><div class="total" id="total" aria-live="polite"></div></div><div class="panel"><h3>Kontakt og levering</h3><label>Navn<input id="customer" required maxlength="100" autocomplete="name"></label><label>Telefon<input id="phone" type="tel" required maxlength="30" autocomplete="tel"></label><fieldset class="receiptMethods"><legend>Mottak</legend><div id="method"></div><p id="noMethod" hidden>Ingen mottaksmåter er tilgjengelige akkurat nå.</p></fieldset><label id="pickupBox" hidden>Hentested<select id="pickupPlace"></select></label><div id="addressBox" hidden><label>Gateadresse, postnummer og poststed<input id="address" maxlength="200" autocomplete="street-address"></label><p class="fine">Levering er begrenset til selgers nærområde, og kan ikke garanteres.</p></div><section hidden id="slotBox"><h3 id="slotHeading"></h3><div id="slotOptions"></div></section><label>Kommentar<textarea id="note" maxlength="150" rows="3"></textarea></label><p class="fine">Bestillingen er en forespørsel. Kontaktopplysninger brukes til å håndtere bestillingen.</p><button id="send">Send forespørsel</button><button type="button" id="retrySend" hidden>Sjekk forrige innsending</button></div></form></section><p id="status" role="status"></p></main><script type="module">import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js';
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js';
 import {getFirestore,doc,getDoc,onSnapshot,getDocs,collection,setDoc,addDoc,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js';
 const db=getFirestore(initializeApp({apiKey:'AIzaSyBx88qpsM1Q15nPXYFo7d_gS1_Dxkga7w4',authDomain:'eggly-1f074.firebaseapp.com',projectId:'eggly-1f074',storageBucket:'eggly-1f074.firebasestorage.app',messagingSenderId:'375859175029',appId:'1:375859175029:web:8bc292e501f11c1d06223c'})),auth=getAuth(),$=id=>document.getElementById(id);
@@ -129,22 +129,27 @@ function dayEstimate(shop,lines) {
     for(let d=0;d<=60;d++) if(bookingFits(shop,lines,d,false,today))return d;
     return null;
 }
+function upcomingSlot(slot,now=new Date()){
+    const today=osloDay(now);
+    if(slot.date!==today)return slot.date>today;
+    const end=slot.end||slot.start;
+    return !end || end>new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Oslo',hour:'2-digit',minute:'2-digit'}).format(now);
+}
 function slotFits(shop,slot,lines,market) {
-    const now=new Date(),today=osloDay(now);
-    if(slot.date<today || (slot.date===today && (slot.end||slot.start) &&
-        (slot.end||slot.start)<=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Oslo',hour:'2-digit',minute:'2-digit'}).format(now)))return false;
+    if(!upcomingSlot(slot))return false;
+    const today=osloDay();
     const days=Math.max(0,dayNumber(slot.date)-dayNumber(today)-(market?1:0));
     return bookingFits(shop,lines,days,market,today);
 }
 const method=$('method'), slots=$('slotOptions'), send=$('send');
-let busy=false,attempt='',lastBody='',retryBody=null;
+let selectedMethod='',busy=false,attempt='',lastBody='',retryBody=null;
 function cartLines(){
     return quantities.filter(([,input])=>Number(input.value)>0)
         .map(([product,input])=>({id:product.id,eggs:product.eggs,packs:Number(input.value)}));
 }
 function safeEstimate(fn,fallback){try{return fn()}catch{return fallback}}
 function renderSlots(lines){
-    const market=method.value==='market', dated=market || (method.value==='delivery' && cfg.datesEnabled);
+    const market=selectedMethod==='market', dated=market || (selectedMethod==='delivery' && cfg.datesEnabled);
     const previous=slots.querySelector('input:checked')?.value;
     $('slotBox').hidden=!dated;slots.replaceChildren();
     if(!dated)return true;
@@ -152,7 +157,7 @@ function renderSlots(lines){
     const rows=(market?cfg.markets:cfg.deliveryDates)||[];
     const fresh=forecastFresh(cfg);
     let first=null,chosen=null,visible=0;
-    for(const slot of rows.filter(s=>s.date>=osloDay()).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start))){
+    for(const slot of rows.filter(s=>upcomingSlot(s)).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start))){
         visible++;
         const fits=items=>safeEstimate(()=>slotFits(cfg,slot,items,market),false);
         const fitsCart=lines.length && fits(lines);
@@ -162,10 +167,10 @@ function renderSlots(lines){
         input.disabled=!fresh || !any || (!!lines.length&&!fitsCart);
         title.textContent=slotLabel(slot);
         if(!fresh)title.textContent+=' · Venter på oppdatert lager';
-        else if(!any){title.textContent+=market?' · Utsolgt':' · Fullbooket';label.classList.add('soldOut');}
+        else if(!any){title.textContent+=' · Utsolgt';label.classList.add('soldOut');}
         else if(input.disabled)title.textContent+=' · For få egg til valgt antall';
         label.append(input,title);
-        for(const text of [slot.info,market&&fresh&&!any&&(cfg.pickup||cfg.delivery)?'Men du er velkommen til å bestille fra selgers andre leveringsmetoder.':'']){
+        for(const text of [slot.info,fresh&&!any?'Å nei! Hønsa har dessverre solgt ut all produksjon frem til tidspunkt for utlevering. Du er velkommen til å prøve et senere arrangement, eller velge en annen leveringsmetode for å sette deg på venteliste.':'']){
             if(text){const p=document.createElement('p');p.textContent=text;label.append(p);}
         }
         slots.append(label);
@@ -177,32 +182,40 @@ function renderSlots(lines){
 }
 function calc(){
     if(!cfg)return;
-    const lines=cartLines(),dated=method.value==='market'||(method.value==='delivery'&&cfg.datesEnabled);
+    const lines=cartLines(),dated=selectedMethod==='market'||(selectedMethod==='delivery'&&cfg.datesEnabled);
     const validSlot=renderSlots(lines);
-    const total=quantities.reduce((n,[p,i])=>n+p.price*Number(i.value||0),0)+(method.value==='delivery'?Number(cfg.fee||0):0);
+    const total=quantities.reduce((n,[p,i])=>n+p.price*Number(i.value||0),0)+(selectedMethod==='delivery'?Number(cfg.fee||0):0);
     const days=dated?null:safeEstimate(()=>dayEstimate(cfg,lines),null);
     $('wait').hidden=!!dated;
     $('wait').textContent=!lines.length?'Estimert ventetid vises når du velger produkter.':days===null?'Estimert ventetid avklares med selger.':days===0?'Estimert ventetid: Ingen.':'Estimert ventetid: '+days+' døgn.';
     $('total').textContent='Total: '+new Intl.NumberFormat('nb-NO',{style:'currency',currency:'NOK'}).format(total);
-    send.disabled=busy||!!retryBody||!cfg.open||!method.value||!validSlot;
+    send.disabled=busy||!!retryBody||!cfg.open||!selectedMethod||!validSlot;
 }
 function renderMethods(){
-    const prev=method.value,place=$('pickupPlace').value;
+    const prev=selectedMethod,place=$('pickupPlace').value;
     method.replaceChildren();
-    if(cfg.pickup)method.add(new Option('Henter selv','pickup'));
-    if(cfg.delivery)method.add(new Option('Levering','delivery'));
-    if(cfg.marketEnabled)method.add(new Option(cfg.marketName||'Marked','market'));
-    if([...method.options].some(o=>o.value===prev))method.value=prev;
+    const methods=[];
+    if(cfg.pickup)methods.push(['pickup','Fast hentested']);
+    if(cfg.delivery&&(!cfg.datesEnabled||(cfg.deliveryDates||[]).some(s=>upcomingSlot(s))))
+        methods.push(['delivery',cfg.datesEnabled?'Utkjøring':'Hjemlevering']);
+    if(cfg.marketEnabled)methods.push(['market',cfg.marketName||'Marked / arrangement']);
+    selectedMethod=methods.some(([value])=>value===prev)?prev:(methods[0]?.[0]||'');
+    for(const [value,title] of methods){
+        const label=document.createElement('label'),input=document.createElement('input');
+        input.type='radio';input.name='receiptMethod';input.value=value;input.checked=value===selectedMethod;
+        label.append(input,document.createTextNode(title));method.append(label);
+    }
+    $('noMethod').hidden=!!methods.length;
     const places=cfg.pickupPlaces||[];
     $('pickupPlace').replaceChildren();
     if(places.length>1)$('pickupPlace').add(new Option('Velg hentested',''));
     for(const p of places)$('pickupPlace').add(new Option(p,p));
     if(places.includes(place))$('pickupPlace').value=place;
-    method.onchange=()=>{
-        const d=method.value==='delivery',p=method.value==='pickup'&&places.length>0;
+    const showMethod=()=>{
+        const d=selectedMethod==='delivery',p=selectedMethod==='pickup'&&places.length>0;
         $('addressBox').hidden=!d;$('address').required=d;$('pickupBox').hidden=!p;$('pickupPlace').required=p;
         calc();
-    };method.onchange();
+    };method.onchange=e=>{selectedMethod=e.target.value;showMethod();};showMethod();
 }
 try{if(!id||id.includes('/'))throw Error('Ugyldig bestillingsside');cfg=(await getDoc(doc(db,'webShops',id))).data();if(!cfg?.open)throw Error('Bestilling er stengt');onSnapshot(doc(db,'webShops',id),snap=>{
     const latest=snap.data();
@@ -212,14 +225,21 @@ try{if(!id||id.includes('/'))throw Error('Ugyldig bestillingsside');cfg=(await g
 },()=>{
     cfg.stockForecast=null;
     calc();
-});$('name').textContent=cfg.name;$('info').textContent=cfg.info;for(const p of cfg.products){const row=document.createElement('div');row.className='product';const desc=document.createElement('div'),name=document.createElement('strong'),price=document.createElement('div');name.textContent=p.name;price.className='price';price.textContent=new Intl.NumberFormat('nb-NO',{style:'currency',currency:'NOK'}).format(p.price)+' per pakke';desc.append(name,price);const step=document.createElement('div');step.className='stepper';const i=document.createElement('input');i.type='number';i.min=0;i.max=100;i.step=1;i.value=0;i.setAttribute('aria-label','Antall '+p.name);i.oninput=calc;for(const delta of [-1,1]){const b=document.createElement('button');b.type='button';b.textContent=delta<0?'−':'+';b.setAttribute('aria-label',(delta<0?'Fjern ':'Legg til ')+p.name);b.onclick=()=>{i.value=Math.max(0,Math.min(100,(Number(i.value)||0)+delta));calc()};if(delta<0)step.append(b,i);else step.append(b)}row.append(desc,step);$('products').append(row);quantities.push([p,i])}renderMethods();$('shop').hidden=false}catch(e){status('Bestilling er ikke tilgjengelig.')}
+});$('name').textContent=cfg.name;$('info').textContent=cfg.info;for(const p of cfg.products){const row=document.createElement('div');row.className='product';const desc=document.createElement('div'),name=document.createElement('strong'),price=document.createElement('div');name.textContent=p.name;price.className='price';price.textContent=new Intl.NumberFormat('nb-NO',{style:'currency',currency:'NOK'}).format(p.price)+' per pakke';desc.append(name,price);const step=document.createElement('div');step.className='stepper';const i=document.createElement('input');i.type='number';i.min=0;i.max=100;i.step=1;i.value=0;i.setAttribute('aria-label','Antall '+p.name);i.oninput=calc;for(const delta of [-1,1]){const b=document.createElement('button');b.type='button';b.textContent=delta<0?'−':'+';b.setAttribute('aria-label',(delta<0?'Fjern ':'Legg til ')+p.name);b.onclick=()=>{i.value=Math.max(0,Math.min(100,(Number(i.value)||0)+delta));calc()};if(delta<0)step.append(b,i);else step.append(b)}row.append(desc,step);$('products').append(row);quantities.push([p,i])}renderMethods();
+    let scheduleSignature='';
+    setInterval(()=>{
+        if($('shop').hidden)return;
+        const signature=[...(cfg.deliveryDates||[]),...(cfg.markets||[])].filter(s=>upcomingSlot(s)).map(s=>s.id).join('|');
+        if(signature!==scheduleSignature){scheduleSignature=signature;renderMethods();}
+    },15000);
+    $('shop').hidden=false}catch(e){status('Bestilling er ikke tilgjengelig.')}
 $('order').onsubmit=async e=>{
     e.preventDefault();if(busy)return;
     const lines=cartLines();
     if(!lines.length||lines.some(x=>!Number.isSafeInteger(x.packs)||x.packs<1||x.packs>100)){status('Velg et gyldig antall.');return;}
     const body={house:id,items:lines.map(({id,packs})=>({id,packs})),customer:$('customer').value.trim(),phone:$('phone').value.trim(),
-        delivery:method.value,address:method.value==='delivery'?$('address').value.trim():'',
-        pickupPlace:method.value==='pickup'?$('pickupPlace').value:'',slotId:slots.querySelector('input:checked')?.value||'',note:$('note').value.trim()};
+        delivery:selectedMethod,address:selectedMethod==='delivery'?$('address').value.trim():'',
+        pickupPlace:selectedMethod==='pickup'?$('pickupPlace').value:'',slotId:slots.querySelector('input:checked')?.value||'',note:$('note').value.trim()};
     const fingerprint=JSON.stringify(body);
     if(lastBody!==fingerprint){attempt=doc(collection(db,'webRequests',id,'requests')).id;lastBody=fingerprint;}
     await submitBooking({...body,attempt});
@@ -239,7 +259,7 @@ async function submitBooking(payload){
         retryBody=null;$('retrySend').hidden=true;
         $('shop').hidden=true;
         const payment=cfg.vippsPhone?'\n\nBetaling via Vipps ved utlevering. Ved forhåndsbetaling, send '+new Intl.NumberFormat('nb-NO',{style:'currency',currency:'NOK'}).format(receipt.total)+' til '+cfg.vippsPhone+' og merk betalingen med ordrenummer '+receipt.number+'.':'';
-        status('Forespørselen er mottatt. Avvent bekreftelse fra selger.\n\nOrdrenummer: '+receipt.number+(receipt.slot?'\n'+receipt.slot:'')+payment);
+        status('Forespørselen er mottatt. Avvent bekreftelse fra selger.\n\nOrdrenummer: '+receipt.number+(receipt.slot?'\n'+receipt.slot:'')+payment+(receipt.confirmation?'\n\n'+receipt.confirmation:''));
     }catch(error){
         if(!error.definitive){retryBody=payload;$('retrySend').hidden=false;status('Svar mangler. Trykk «Sjekk forrige innsending» for å hente bekreftelsen eller fullføre samme forespørsel.');}
         else status(error.message);
