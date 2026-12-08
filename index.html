@@ -217,7 +217,7 @@ body details > summary:focus-visible, body select:focus-visible { outline:2px so
 #webSettings input::-webkit-date-and-time-value{text-align:left}
 .shopSaveBar{position:fixed;z-index:19;bottom:var(--shop-nav-height,76px);inset-inline:0;margin:auto;max-width:650px;background:white;padding:6px 16px;box-shadow:0 -3px 12px #16391c18;box-sizing:border-box}
 .shopSaveBar p:empty{display:none}.shopSaveBar .wide{margin:0}
-</style></head>
+</style><style>.unpaid-order-dot{display:inline-block;width:9px;height:9px;margin-inline-start:6px;vertical-align:middle;border-radius:50%;background:#b91c1c}</style></head>
 <body>
 <header><div class="top"><button id="homeLogo" class="logo" style="background:transparent;padding:0" aria-label="Gå til oversikt"><img src="verp-hvit.png" alt="VERP" style="width:110px;height:48px;object-fit:contain"></button><button id="logout" class="secondary small" hidden>Logg ut</button></div></header>
 <main>
@@ -260,7 +260,7 @@ body details > summary:focus-visible, body select:focus-visible { outline:2px so
 <div id="ordersPage" hidden>
 <section class="card"><h2>Salg og bestillinger</h2><div class="feed-grid"><div class="feed-tile"><div class="overview-label">Alle åpne bestillinger</div><strong id="orderOpen">0</strong></div><div class="feed-tile"><div class="overview-label">Egg i åpne bestillinger</div><strong id="orderEggs">0</strong></div><div class="feed-tile" hidden><div class="overview-label">Egg avsatt</div><strong id="orderReserved2111">0</strong></div><div class="feed-tile" hidden><div class="overview-label">Egg gjenstår å sette av</div><strong id="orderPending2111">0</strong></div><div class="feed-tile" hidden><div class="overview-label">Estimert ventetid, ny 30-pk</div><strong id="orderWait">—</strong></div><div class="feed-tile" hidden><div class="overview-label">Registrert salgsverdi</div><strong id="orderRevenue">0 kr</strong></div></div></section>
 <details class="order-fold" id="webInbox" hidden><summary><span>Nettbestillinger</span><span class="order-fold-count" id="webSectionCount" data-empty="true">0</span></summary><div class="order-fold-body"><div id="webRequests"></div></div></details><details class="order-fold"><summary><span>Ny bestilling / salg</span></summary><div class="order-fold-body"><div class="feed-form-grid"><div class="full"><label for="orderCustomer">Kundenavn</label><input id="orderCustomer" maxlength="100" placeholder="Søk etter navn eller telefon" autocomplete="off"><div id="customerSuggestions213"></div><label>Telefon (valgfritt)<input id="orderPhone213" type="tel" maxlength="30"></label><label><input type="checkbox" id="newCustomer213"> Opprett ny kunde ved lagring</label></div><div><label for="orderDate">Bestillingsdato</label><input type="date" id="orderDate"></div><div><label>Planlagt hente-/leveringsdato<input type="date" id="planned213"></label></div><div><label for="orderProduct">Eggtype og pakning</label><select id="orderProduct"></select></div><div><label for="orderPacks">Antall pakker</label><input type="number" id="orderPacks" value="1" min="1" max="1000" step="1"></div><div><label for="orderPrice">Totalpris (kr)</label><input type="number" id="orderPrice" value="110" min="0" max="1000000" step="0.01"></div><div><label for="orderDelivery">Leveringsmåte</label><select id="orderDelivery"><option value="pickup">Hentes</option><option value="delivery">Leveres</option><option value="other">Avtales</option></select></div><div><label for="orderPayment">Betaling</label><select id="orderPayment"><option value="unpaid">Ikke betalt</option><option value="paid">Betalt</option></select></div><div class="full"><label for="orderAddress">Adresse (valgfritt)</label><input id="orderAddress" maxlength="200" autocomplete="street-address"></div><div class="full"><label for="orderNote">Merknad (valgfritt)</label><input id="orderNote" maxlength="200" placeholder="Avtale eller annen informasjon"></div></div><div id="extraProducts"></div><button id="addProduct" class="secondary wide">+ Legg til produkt</button><div class="row" style="padding-top:12px"><strong>Totalt</strong><strong id="orderFormEggs">30 egg</strong></div><button class="wide" id="saveOrderButton" type="button">Lagre bestilling</button><p class="feed-help">Når lageret er aktivert, trekkes hele bestillingen fra tilgjengelig lager ved opprettelse hvis nok egg finnes. Ellers settes den i kø. Eldre ordre fra før lagerfunksjonen endres ikke automatisk.</p></div></details>
-<details class="order-fold"><summary><span>Alle åpne bestillinger</span><span class="order-fold-count" id="openSectionCount">0</span></summary><div class="order-fold-body"><div id="openOrderList" class="muted">Ingen åpne bestillinger.</div></div></details>
+<details class="order-fold"><summary><span>Alle åpne bestillinger</span><span class="order-fold-count" id="openSectionCount">0</span></summary><div class="order-fold-body"><label>Vis bestillinger<select id="openOrderFilter"><option value="all">Alle</option></select></label><div id="openOrderList" class="muted">Ingen åpne bestillinger.</div></div></details>
 <details class="order-fold"><summary><span>Fullførte og kansellerte</span><span class="order-fold-count" id="closedSectionCount">0</span></summary><div class="order-fold-body"><label for="closedSearch220">Søk etter kunde</label><input id="closedSearch220" type="search" placeholder="Kundenavn"><div id="closedOrderList" class="muted">Ingen tidligere bestillinger.</div><button type="button" class="secondary wide" id="closedMore220" hidden>Vis flere</button></div></details>
 </div>
 <div id="flockPage" hidden>
@@ -294,7 +294,7 @@ body details > summary:focus-visible, body select:focus-visible { outline:2px so
         <p id="accountEmail"></p>
     </div>
     <div class="account-controls">
-        <span class="account-version">Appversjon <strong id="appVersion">22.45</strong></span>
+        <span class="account-version">Appversjon <strong id="appVersion">22.46</strong></span>
         <button type="button" class="secondary small" id="checkUpdate">Se etter oppdateringer</button>
     </div>
     <p id="updateStatus" role="status" aria-live="polite"></p>
@@ -349,7 +349,7 @@ function syncStatus() { const el = $('syncStatus'); if (!el)
 function onSnapshot(ref, next, fail) { const key = ref.path, version = session; return firebaseSnapshot(ref, { includeMetadataChanges: true }, snap => { if (version !== session)
     return; syncStates.set(key, { pending: snap.metadata.hasPendingWrites, cache: snap.metadata.fromCache }); syncStatus(); next(snap); }, e => { if (version !== session)
     return; syncStates.set(key, { error: true }); syncStatus(); fail(e); }); }
-const APP_VERSION = '22.45';
+const APP_VERSION = '22.46';
 $('appVersion').textContent = APP_VERSION;
 function compareVerpVersions(a, b) { const parse = v => { if (!/^v?\d+(?:\.\d+)*$/i.test(v))
     throw Error('Ugyldig versjon'); return v.replace(/^v/i, '').split('.').map(Number); }; const x = parse(a), y = parse(b); for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -2022,6 +2022,14 @@ function renderOrders() {
         const right = document.createElement('span');
         right.className = 'order-pill';
         if(o.status==='delivered' && !o.paid){right.style.color='#b91c1c';right.style.border='1px solid #b91c1c';} right.textContent = o.status === 'open' ? (o.stockDeducted ? 'Avsatt' : waitFor(Math.max(0, ahead + o.eggs - Math.max(0, stockAvailable())), daily)) : o.status === 'delivered' ? (o.paid ? 'Utlevert' : 'Utlevert – ubetalt') : 'Kansellert';
+        if(!o.paid && o.status!=='cancelled'){
+            const dot=document.createElement('span');
+            dot.className='unpaid-order-dot';
+            dot.title='Ikke betalt';
+            dot.setAttribute('role','img');
+            dot.setAttribute('aria-label','Ikke betalt');
+            right.append(dot);
+        }
         header.append(left, right);
         item.append(header);
         const detail = document.createElement('div');
@@ -2082,17 +2090,12 @@ function renderOrders() {
         aheadByOrder.set(o.id,waiting);
         if(o.status==='open'&&!o.stockDeducted)waiting+=o.eggs;
     }
-    const root=$('openOrderList');
-    const expanded=new Set([...root.querySelectorAll('details[open]')].map(el=>el.dataset.group));
-    root.replaceChildren();
+    const filter=$('openOrderFilter'), previous=filter.value;
+    const groups=new Map();
+    filter.replaceChildren();
     function group(key,title,orders){
-        const fold=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('div');
-        fold.dataset.group=key;summary.textContent=title+' ('+orders.length+')';
-        fold.append(summary,body);root.append(fold);
-        const draw=()=>{if(fold.open&&!body.childNodes.length){
-            if(orders.length)fill('openOrderList',orders,body);else body.textContent='Ingen bestillinger.';
-        }};
-        fold.ontoggle=draw;fold.open=expanded.has(key);draw();
+        groups.set(key,orders);
+        filter.add(new Option(title+' ('+orders.length+')',key));
     }
     const active=open.filter(o=>o.status==='open'),slots=new Map();
     $('openSectionCount').textContent=String(active.length);$('orderOpen').textContent=String(active.length);
@@ -2108,6 +2111,14 @@ function renderOrders() {
     group('delivery','Levering',active.filter(o=>o.delivery==='delivery'&&!o.slotLabel));
     group('pickup','Henting',active.filter(o=>o.delivery==='pickup'));
     group('unpaid','Ubetalt',open.filter(o=>!o.paid));
+    filter.value=groups.has(previous)?previous:'all';
+    function showGroup(){
+        const rows=groups.get(filter.value);
+        if(rows.length)fill('openOrderList',rows);
+        else $('openOrderList').textContent='Ingen bestillinger i dette utvalget.';
+    }
+    filter.onchange=showGroup;
+    showGroup();
     const query220=$('closedSearch220').value.trim().toLowerCase(); const filtered220=closed.filter(o=>String(o.customer||'').toLowerCase().includes(query220)); fill('closedOrderList', filtered220.slice(0,closedLimit220)); $('closedMore220').hidden=filtered220.length<=closedLimit220; updateExtraOverview220();
 }
 $('closedSearch220').oninput=()=>{closedLimit220=10;renderOrders();}; $('closedMore220').onclick=()=>{closedLimit220+=10;renderOrders();};
