@@ -258,9 +258,9 @@ body details > summary:focus-visible, body select:focus-visible { outline:2px so
 </div>
 
 <div id="ordersPage" hidden>
-<section class="card"><h2>Salg og bestillinger</h2><div class="feed-grid"><div class="feed-tile"><div class="overview-label">Åpne bestillinger</div><strong id="orderOpen">0</strong></div><div class="feed-tile"><div class="overview-label">Egg i åpne bestillinger</div><strong id="orderEggs">0</strong></div><div class="feed-tile" hidden><div class="overview-label">Egg avsatt</div><strong id="orderReserved2111">0</strong></div><div class="feed-tile" hidden><div class="overview-label">Egg gjenstår å sette av</div><strong id="orderPending2111">0</strong></div><div class="feed-tile" hidden><div class="overview-label">Estimert ventetid, ny 30-pk</div><strong id="orderWait">—</strong></div><div class="feed-tile" hidden><div class="overview-label">Registrert salgsverdi</div><strong id="orderRevenue">0 kr</strong></div></div></section>
+<section class="card"><h2>Salg og bestillinger</h2><div class="feed-grid"><div class="feed-tile"><div class="overview-label">Alle åpne bestillinger</div><strong id="orderOpen">0</strong></div><div class="feed-tile"><div class="overview-label">Egg i åpne bestillinger</div><strong id="orderEggs">0</strong></div><div class="feed-tile" hidden><div class="overview-label">Egg avsatt</div><strong id="orderReserved2111">0</strong></div><div class="feed-tile" hidden><div class="overview-label">Egg gjenstår å sette av</div><strong id="orderPending2111">0</strong></div><div class="feed-tile" hidden><div class="overview-label">Estimert ventetid, ny 30-pk</div><strong id="orderWait">—</strong></div><div class="feed-tile" hidden><div class="overview-label">Registrert salgsverdi</div><strong id="orderRevenue">0 kr</strong></div></div></section>
 <details class="order-fold" id="webInbox" hidden><summary><span>Nettbestillinger</span><span class="order-fold-count" id="webSectionCount" data-empty="true">0</span></summary><div class="order-fold-body"><div id="webRequests"></div></div></details><details class="order-fold"><summary><span>Ny bestilling / salg</span></summary><div class="order-fold-body"><div class="feed-form-grid"><div class="full"><label for="orderCustomer">Kundenavn</label><input id="orderCustomer" maxlength="100" placeholder="Søk etter navn eller telefon" autocomplete="off"><div id="customerSuggestions213"></div><label>Telefon (valgfritt)<input id="orderPhone213" type="tel" maxlength="30"></label><label><input type="checkbox" id="newCustomer213"> Opprett ny kunde ved lagring</label></div><div><label for="orderDate">Bestillingsdato</label><input type="date" id="orderDate"></div><div><label>Planlagt hente-/leveringsdato<input type="date" id="planned213"></label></div><div><label for="orderProduct">Eggtype og pakning</label><select id="orderProduct"></select></div><div><label for="orderPacks">Antall pakker</label><input type="number" id="orderPacks" value="1" min="1" max="1000" step="1"></div><div><label for="orderPrice">Totalpris (kr)</label><input type="number" id="orderPrice" value="110" min="0" max="1000000" step="0.01"></div><div><label for="orderDelivery">Leveringsmåte</label><select id="orderDelivery"><option value="pickup">Hentes</option><option value="delivery">Leveres</option><option value="other">Avtales</option></select></div><div><label for="orderPayment">Betaling</label><select id="orderPayment"><option value="unpaid">Ikke betalt</option><option value="paid">Betalt</option></select></div><div class="full"><label for="orderAddress">Adresse (valgfritt)</label><input id="orderAddress" maxlength="200" autocomplete="street-address"></div><div class="full"><label for="orderNote">Merknad (valgfritt)</label><input id="orderNote" maxlength="200" placeholder="Avtale eller annen informasjon"></div></div><div id="extraProducts"></div><button id="addProduct" class="secondary wide">+ Legg til produkt</button><div class="row" style="padding-top:12px"><strong>Totalt</strong><strong id="orderFormEggs">30 egg</strong></div><button class="wide" id="saveOrderButton" type="button">Lagre bestilling</button><p class="feed-help">Når lageret er aktivert, trekkes hele bestillingen fra tilgjengelig lager ved opprettelse hvis nok egg finnes. Ellers settes den i kø. Eldre ordre fra før lagerfunksjonen endres ikke automatisk.</p></div></details>
-<details class="order-fold"><summary><span>Åpne bestillinger</span><span class="order-fold-count" id="openSectionCount">0</span></summary><div class="order-fold-body"><div id="openOrderList" class="muted">Ingen åpne bestillinger.</div></div></details>
+<details class="order-fold"><summary><span>Alle åpne bestillinger</span><span class="order-fold-count" id="openSectionCount">0</span></summary><div class="order-fold-body"><div id="openOrderList" class="muted">Ingen åpne bestillinger.</div></div></details>
 <details class="order-fold"><summary><span>Fullførte og kansellerte</span><span class="order-fold-count" id="closedSectionCount">0</span></summary><div class="order-fold-body"><label for="closedSearch220">Søk etter kunde</label><input id="closedSearch220" type="search" placeholder="Kundenavn"><div id="closedOrderList" class="muted">Ingen tidligere bestillinger.</div><button type="button" class="secondary wide" id="closedMore220" hidden>Vis flere</button></div></details>
 </div>
 <div id="flockPage" hidden>
@@ -282,7 +282,7 @@ body details > summary:focus-visible, body select:focus-visible { outline:2px so
 <div class="overview-tile"><div class="overview-label">Gjenstår å betale for utleverte ordre</div><strong id="salesUnpaid2235">0 kr</strong></div>
 </div>
 <div id="salesProducts2235"></div></section><section class="card"><h2>Statistikk</h2><label>Periode<select id="period2110"><option value="year">I år</option><option value="last">I fjor</option><option value="30">Siste 30 dager</option><option value="all">Totalt</option></select></label><div id="stats2110"></div></section><section class="card"><h2>Nøkkeltall</h2><div id="metrics21"></div><p class="mini">Verpeprosent bruker dagens antall høner og alle registrerte egg. Ved blandet fuglehold er tallet ikke artsspesifikt. Kostnad per egg bruker alle registrerte utgifter og netto eggproduksjon.</p></section><section class="card"><h2>Eggproduksjon per eggtype</h2><label>Periode<select id="eggChartPeriod"><option value="7">Siste 7 dager</option><option value="30">Siste 30 dager</option></select></label><div id="eggChart"></div></section><section class="card"><h2>Produksjon siste 14 dager</h2><div id="statsDaily"></div></section></div>
-<div id="healthPage" hidden><section class="card"><button class="secondary wide" id="healthBack">← Tilbake til Mer</button><h2>Helse</h2><form id="healthForm"><label>Fugl eller kull<select id="healthTarget"></select></label><label>Dato<input type="date" id="healthDate" required></label><label>Type<select id="healthKind"><option>Symptomer / skade</option><option>Vekt</option><option>Behandling</option><option>Vaksinasjon</option><option>Veterinærbesøk</option><option>Dødsårsak</option><option value="Annet">Annet (fritekst)</option></select></label><label id="healthKindTextLabel" hidden>Egen type<input id="healthKindText" maxlength="80"></label><p class="mini" id="healthDeathHelp" hidden>Dødsårsaken lagres i helsehistorikken. Registrer dødsfallet under Flokk hvis fuglen skal tas ut av flokken.</p><label>Vekt (gram, valgfritt)<input id="healthWeight" type="number" min="1" max="100000"></label><label>Notat<textarea id="healthNote" maxlength="1000"></textarea></label><label>Oppfølging (valgfritt)<input type="date" id="healthFollow"></label><label>Veterinærutgift (kr, valgfritt)<input type="number" id="healthCost" min="0" max="100000000" step="0.01"></label><button class="wide">Lagre helseregistrering</button></form><h3>Historikk og oppfølging</h3><div id="healthList"></div></section></div><div id="hatchPage" hidden><section class="card"><button class="secondary wide" id="hatchBack">← Tilbake til Mer</button><h2>Ruging og klekking</h2><details class="ruge2111"><summary>Oppbevaring av rugeegg</summary><p>Oppbevar hele, rene egg med spissen ned, helst inntil 7 dager ved ca. 12–15 °C og 75–85 % relativ fuktighet. Vipp eggene daglig. Unngå frost, sol og store temperatursvingninger. La eggene tempereres gradvis før rugestart.</p></details><form id="hatchForm"><label>Fugleart<select id="hatchSpecies"><option value="chicken">Høns</option><option value="duck">Ender</option><option value="quail">Vaktel</option></select></label><label>Rase<select id="hatchBreedChoice" required></select><input id="hatchBreed" maxlength="80" placeholder="Skriv egen rase" hidden></label><label>Farge (valgfritt)<input id="hatchColor219" maxlength="80" list="birdColors219"></label><label>Startdato<input id="hatchDate" type="date" required></label><label>Antall rugeegg<input id="hatchEggs" type="number" min="1" max="10000" required></label><label>Rugetid (døgn)<input id="hatchDays" type="number" min="1" max="100" value="21" required></label><button class="wide">Start ruging</button></form><h3>Ruginger</h3><div id="hatchList"></div></section></div><div id="customersPage" hidden><section class="card"><button class="secondary wide" id="customersBack">← Tilbake til Mer</button><h2>Kunderegister</h2><details class="order-fold" id="customerFormFold"><summary id="customerFormTitle">Opprett ny kunde</summary><div style="padding:0 14px 14px"><form id="customerForm"><label>Navn<input id="customerName" maxlength="100" required></label><label>Telefon<input id="customerPhone" maxlength="30"></label><label>Adresse<input id="customerAddress" maxlength="200"></label><label>Notat<input id="customerNote" maxlength="500"></label><button class="wide">Lagre kunde</button></form><button type="button" class="secondary wide" id="customerCancelEdit" hidden>Avbryt redigering</button></div></details><h3>Registrerte kunder</h3><div id="customerStats217" class="stat"></div><label>Statistikkperiode<select id="customerPeriod217"><option value="365">Siste 365 dager</option><option value="all" selected>Hele perioden</option></select></label><label>Sortering<select id="customerSort213"><option value="name">Alfabetisk</option><option value="price">Mest omsatt</option><option value="eggs">Flest kjøpte egg</option><option value="count">Flest handler</option><option value="recent">Siste handel</option><option value="old">Lengst tid siden siste handel</option></select></label><label>Søk etter kunde<input id="customerSearch2131" type="search" placeholder="Navn, telefon eller adresse"></label><div id="customerList"></div></section></div><div id="customizePage" hidden><section class="card"><button class="secondary wide" id="customizeBack">← Tilbake til Mer</button><h2>Tilpass</h2></section><details class="card settings-fold"><summary>Produkter og priser</summary><div id="priceSettings"></div><button id="addSaleProduct" class="secondary wide">+ Legg til salgsprodukt</button><button type="button" id="saveDefaults" class="wide">Lagre produkter og priser</button><p id="defaultsStatusBottom" role="status" class="mini"></p></details><details class="card settings-fold" id="defaultsCard"><summary>Standard fôrenhet</summary><label for="standardKg">Kg per sekk/boks</label><input id="standardKg" type="number" min="0.01" max="100000" step="0.01" placeholder="Valgfritt"><button id="removeStandardUnit" class="secondary wide">Fjern standardenhet</button><div id="feedUnitSettings"></div><button id="addFeedUnit" class="secondary wide">+ Legg til fôrenhet</button><button type="button" id="saveDefaultsTop" class="wide">Lagre fôrenheter</button><p id="defaultsStatus" role="status" class="mini"></p></details><details class="card settings-fold"><summary>Visning og bunnmeny</summary><p>Skjul valgfrie funksjoner uten å slette data.</p><div id="moduleChoices"></div><h3>Tilpass bunnmenyen</h3><p class="mini">Velg opptil fem snarveier. Mer ligger alltid sist. Oppsettet følger brukerkontoen.</p><div id="menu211"></div><p id="menu211status" role="status" class="mini"></p></details></div><div id="shopPage" hidden><section class="card" id="webIntro" hidden><button type="button" class="secondary wide" id="shopIntroBack">← Tilbake til Mer</button><h2>VERP nettbutikk</h2><p>Med VERP nettbutikk kan kundene dine bestille egg direkte. Løsningen viser kundene dine produkter og priser, og justerer lageret når egg reserveres. Du velger selv om du vil godkjenne eller avslå bestillinger.</p><p>Nettbutikken vises på <strong>verp.no/gårdsnavn</strong> og, om du ønsker, på en felles side for alle brukere (under utvikling).</p><p>Løsningen er i beta, og er tiltenkt som en fremtidig premium-funksjon. Vil du teste? Ta kontakt på <a id="webIntroMail" href="mailto:verpekassa@icloud.com">verpekassa@icloud.com</a> og inkluder ID på hønsehus: <strong id="webIntroHouseId">—</strong>.</p></section><section class="card" id="webSettings"><button type="button" class="secondary wide" id="shopBack">← Tilbake til Mer</button><h2>Nettbutikk</h2><p id="accountHouseId" class="mini muted" style="overflow-wrap:anywhere;user-select:text" hidden></p><label class="shopSwitch"><input type="checkbox" id="webOpen"> Aktivér nettsalg</label><div id="shopOptions" hidden><details><summary>Butikkinnstillinger</summary><h3>Bestillingsside</h3><p id="webLink" style="overflow-wrap:anywhere"></p><button type="button" class="secondary wide" id="copyShopLink">Kopier bestillingslenke</button><label>Gårdsnavn<input id="webName" maxlength="100"></label><label>Informasjon til kunder<textarea id="webInfo" maxlength="500"></textarea></label><label>Vipps-telefonnummer<input id="webVipps" type="tel" inputmode="tel" maxlength="8" placeholder="8 siffer"></label><p class="mini">Valgfritt. Nummeret blir offentlig tilgjengelig i nettbutikkens innstillinger og vises kunden etter bestilling. Forskuddsbetaling må kontrolleres manuelt.</p><h3>Ventetid</h3><p class="mini">Beregnes automatisk fra lager, produksjon og åpne ordrer. Oppdateres når appen er tilkoblet.</p><button id="webRefresh" class="secondary wide">Hent innstillinger og produkter</button></details><details><summary>Hentesteder</summary><label><input type="checkbox" id="webPickup"> Hentesteder</label><label><input type="checkbox" id="webMapPublish"> Vis gården på VERP-kartet</label><p class="mini">Velg hvilke hentesteder som skal vises offentlig. Navnet vises i bestillingsskjemaet. Velg en gateadresse fra forslagene for å plassere hentestedet på kartet.</p><div id="pickupRows"></div><button id="addPickup" class="secondary wide">+ Legg til hentested</button><p class="mini">Kunden velger hentested ved henting.</p></details><details><summary>Levering</summary><fieldset class="shopModes"><legend>Leveringsmåte</legend><label><input type="radio" name="deliveryMode" id="noDelivery" checked> Ingen levering</label><label><input type="radio" name="deliveryMode" id="webDelivery"> Levering - uspesifisert tidspunkt</label><label><input type="radio" name="deliveryMode" id="datesEnabled"> Levering - dato/tid (vinduer)</label></fieldset><div id="deliveryDateFields" hidden><div id="deliveryDateRows"></div><button type="button" class="secondary" id="newDeliveryDate">Legg til leveringsdato</button></div>
+<div id="healthPage" hidden><section class="card"><button class="secondary wide" id="healthBack">← Tilbake til Mer</button><h2>Helse</h2><form id="healthForm"><label>Fugl eller kull<select id="healthTarget"></select></label><label>Dato<input type="date" id="healthDate" required></label><label>Type<select id="healthKind"><option>Symptomer / skade</option><option>Vekt</option><option>Behandling</option><option>Vaksinasjon</option><option>Veterinærbesøk</option><option>Dødsårsak</option><option value="Annet">Annet (fritekst)</option></select></label><label id="healthKindTextLabel" hidden>Egen type<input id="healthKindText" maxlength="80"></label><p class="mini" id="healthDeathHelp" hidden>Dødsårsaken lagres i helsehistorikken. Registrer dødsfallet under Flokk hvis fuglen skal tas ut av flokken.</p><label>Vekt (gram, valgfritt)<input id="healthWeight" type="number" min="1" max="100000"></label><label>Notat<textarea id="healthNote" maxlength="1000"></textarea></label><label>Oppfølging (valgfritt)<input type="date" id="healthFollow"></label><label>Veterinærutgift (kr, valgfritt)<input type="number" id="healthCost" min="0" max="100000000" step="0.01"></label><button class="wide">Lagre helseregistrering</button></form><h3>Historikk og oppfølging</h3><div id="healthList"></div></section></div><div id="hatchPage" hidden><section class="card"><button class="secondary wide" id="hatchBack">← Tilbake til Mer</button><h2>Ruging og klekking</h2><details class="ruge2111"><summary>Oppbevaring av rugeegg</summary><p>Oppbevar hele, rene egg med spissen ned, helst inntil 7 dager ved ca. 12–15 °C og 75–85 % relativ fuktighet. Vipp eggene daglig. Unngå frost, sol og store temperatursvingninger. La eggene tempereres gradvis før rugestart.</p></details><form id="hatchForm"><label>Fugleart<select id="hatchSpecies"><option value="chicken">Høns</option><option value="duck">Ender</option><option value="quail">Vaktel</option></select></label><label>Rase<select id="hatchBreedChoice" required></select><input id="hatchBreed" maxlength="80" placeholder="Skriv egen rase" hidden></label><label>Farge (valgfritt)<input id="hatchColor219" maxlength="80" list="birdColors219"></label><label>Startdato<input id="hatchDate" type="date" required></label><label>Antall rugeegg<input id="hatchEggs" type="number" min="1" max="10000" required></label><label>Rugetid (døgn)<input id="hatchDays" type="number" min="1" max="100" value="21" required></label><button class="wide">Start ruging</button></form><h3>Ruginger</h3><div id="hatchList"></div></section></div><div id="customersPage" hidden><section class="card"><button class="secondary wide" id="customersBack">← Tilbake til Mer</button><h2>Kunderegister</h2><details class="order-fold" id="customerFormFold"><summary id="customerFormTitle">Opprett ny kunde</summary><div style="padding:0 14px 14px"><form id="customerForm"><label>Navn<input id="customerName" maxlength="100" required></label><label>Telefon<input id="customerPhone" maxlength="30"></label><label>Adresse<input id="customerAddress" maxlength="200"></label><label>Notat<input id="customerNote" maxlength="500"></label><button class="wide">Lagre kunde</button></form><button type="button" class="secondary wide" id="customerCancelEdit" hidden>Avbryt redigering</button></div></details><h3>Registrerte kunder</h3><div id="customerStats217" class="stat"></div><label>Statistikkperiode<select id="customerPeriod217"><option value="365">Siste 365 dager</option><option value="all" selected>Hele perioden</option></select></label><label>Sortering<select id="customerSort213"><option value="name">Alfabetisk</option><option value="price">Mest omsatt</option><option value="eggs">Flest kjøpte egg</option><option value="count">Flest handler</option><option value="recent">Siste handel</option><option value="old">Lengst tid siden siste handel</option></select></label><label>Søk etter kunde<input id="customerSearch2131" type="search" placeholder="Navn, telefon eller adresse"></label><div id="customerList"></div></section></div><div id="customizePage" hidden><section class="card"><button class="secondary wide" id="customizeBack">← Tilbake til Mer</button><h2>Tilpass</h2></section><details class="card settings-fold"><summary>Produkter og priser</summary><div id="priceSettings"></div><button id="addSaleProduct" class="secondary wide">+ Legg til salgsprodukt</button><button type="button" id="saveDefaults" class="wide">Lagre produkter og priser</button><p id="defaultsStatusBottom" role="status" class="mini"></p></details><details class="card settings-fold" id="defaultsCard"><summary>Standard fôrenhet</summary><label for="standardKg">Kg per sekk/boks</label><input id="standardKg" type="number" min="0.01" max="100000" step="0.01" placeholder="Valgfritt"><button id="removeStandardUnit" class="secondary wide">Fjern standardenhet</button><div id="feedUnitSettings"></div><button id="addFeedUnit" class="secondary wide">+ Legg til fôrenhet</button><button type="button" id="saveDefaultsTop" class="wide">Lagre fôrenheter</button><p id="defaultsStatus" role="status" class="mini"></p></details><details class="card settings-fold"><summary>Visning og bunnmeny</summary><p>Skjul valgfrie funksjoner uten å slette data.</p><div id="moduleChoices"></div><h3>Tilpass bunnmenyen</h3><p class="mini">Velg opptil fem snarveier. Mer ligger alltid sist. Oppsettet følger brukerkontoen.</p><div id="menu211"></div><p id="menu211status" role="status" class="mini"></p></details></div><div id="shopPage" hidden><section class="card" id="webIntro" hidden><button type="button" class="secondary wide" id="shopIntroBack">← Tilbake til Mer</button><h2>VERP nettbutikk</h2><p>Med VERP nettbutikk kan kundene dine bestille egg direkte. Løsningen viser kundene dine produkter og priser, og justerer lageret når egg reserveres. Du velger selv om du vil godkjenne eller avslå bestillinger.</p><p>Nettbutikken vises på <strong>verp.no/gårdsnavn</strong> og, om du ønsker, på en felles side for alle brukere (under utvikling).</p><p>Løsningen er i beta, og er tiltenkt som en fremtidig premium-funksjon. Vil du teste? Ta kontakt på <a id="webIntroMail" href="mailto:verpekassa@icloud.com">verpekassa@icloud.com</a> og inkluder ID på hønsehus: <strong id="webIntroHouseId">—</strong>.</p></section><section class="card" id="webSettings"><button type="button" class="secondary wide" id="shopBack">← Tilbake til Mer</button><h2>Nettbutikk</h2><p id="accountHouseId" class="mini muted" style="overflow-wrap:anywhere;user-select:text" hidden></p><label class="shopSwitch"><input type="checkbox" id="webOpen"> Aktivér nettsalg</label><div id="shopOptions" hidden><details><summary>Butikkinnstillinger</summary><h3>Bestillingsside</h3><p id="webLink" style="overflow-wrap:anywhere"></p><button type="button" class="secondary wide" id="copyShopLink">Kopier bestillingslenke</button><label>Gårdsnavn<input id="webName" maxlength="100"></label><label>Informasjon til kunder<textarea id="webInfo" maxlength="500"></textarea></label><label>Vipps-telefonnummer<input id="webVipps" type="tel" inputmode="tel" maxlength="8" placeholder="8 siffer"></label><p class="mini">Valgfritt. Nummeret blir offentlig tilgjengelig i nettbutikkens innstillinger og vises kunden etter bestilling. Forskuddsbetaling må kontrolleres manuelt.</p><h3>Ventetid</h3><p class="mini">Beregnes automatisk fra lager, produksjon og åpne ordrer. Oppdateres når appen er tilkoblet.</p><button id="webRefresh" class="secondary wide">Hent innstillinger og produkter</button></details><details><summary>Bekreftelsestekster</summary><label>På nettsiden etter bestilling<textarea id="receiptIntro" maxlength="500"></textarea></label><button id="resetConfirm" type="button" class="secondary wide">Gjenopprett standardbekreftelse</button><button id="resetAllConfirm" type="button" class="secondary wide">Gjenopprett også for alle arrangementer</button></details><details><summary>SMS-tekster</summary><label>Bekreftet bestilling<textarea id="smsIntro" maxlength="500"></textarea></label><label>Klar til henting<textarea id="smsReady" maxlength="500" placeholder="Bruk standardmelding"></textarea></label><label>Påminnelse om henting<textarea id="smsReminder" maxlength="500" placeholder="Bruk standardmelding"></textarea></label><p class="mini">Lenken til hønseholdets bestillingsside legges til nederst.</p><button id="resetSms" type="button" class="secondary wide">Gjenopprett standard-SMS</button></details><details><summary>Hentesteder</summary><label><input type="checkbox" id="webPickup"> Hentesteder</label><label><input type="checkbox" id="webMapPublish"> Vis gården på VERP-kartet</label><p class="mini">Velg hvilke hentesteder som skal vises offentlig. Navnet vises i bestillingsskjemaet. Velg en gateadresse fra forslagene for å plassere hentestedet på kartet.</p><div id="pickupRows"></div><button id="addPickup" class="secondary wide">+ Legg til hentested</button><p class="mini">Kunden velger hentested ved henting.</p></details><details><summary>Levering</summary><fieldset class="shopModes"><legend>Leveringsmåte</legend><label><input type="radio" name="deliveryMode" id="noDelivery" checked> Ingen levering</label><label><input type="radio" name="deliveryMode" id="webDelivery"> Levering - uspesifisert tidspunkt</label><label><input type="radio" name="deliveryMode" id="datesEnabled"> Levering - dato/tid (vinduer)</label></fieldset><div id="deliveryDateFields" hidden><div id="deliveryDateRows"></div><button type="button" class="secondary" id="newDeliveryDate">Legg til leveringsdato</button></div>
 <label>Leveringsgebyr<input id="webFee" type="number" min="0" max="10000" value="0"></label></details><details><summary>Marked og arrangement</summary><label><input type="checkbox" id="marketEnabled"> Åpne for markedsdag eller arrangement</label>
 <div id="marketFields" hidden><label>Navn som vises i nettbestillingen<input id="marketName" maxlength="60" placeholder="Marked / arrangement"></label><div id="marketRows"></div><button type="button" class="secondary" id="newMarket">Legg til arrangement</button></div>
 </details><details><summary>Produkter og priser</summary><div id="webProducts"></div></details><details><summary>Varslinger</summary><label><input type="checkbox" id="webSound"> Lyd ved ny bestilling mens appen er åpen</label><p class="mini" id="soundStatus" role="status"></p><fieldset id="emailSettingsFields" disabled><legend>E-postvarsling</legend><label><input type="checkbox" id="webEmailEnabled"> Varsle ved nye nettbestillinger</label><div id="webEmailRecipients"></div><button type="button" id="webEmailAdd" class="secondary small" disabled>+ Legg til mottaker</button></fieldset><p id="webEmailStatus" class="mini" role="status"></p></details></div><div class="shopSaveBar"><p id="shopStatus" role="status" class="mini"></p><button id="webSave" class="wide" disabled>Lagre nettbutikk</button></div></section></div><div id="stockPage" hidden><section class="card"><h2>Egglagre</h2><div id="binList220"></div><details><summary>Opprett lager</summary><form id="newBin220"><label>Lagernavn<input id="binName220" maxlength="60" required></label><fieldset><legend>Eggtyper som kan trekkes ved salg</legend><p class="mini">La alle stå tomme for å tillate alle eggtyper.</p><div id="newBinTypes2211"></div></fieldset><button>Opprett</button></form></details><details><summary>Flytt egg</summary><form id="move220"><label>Fra lager og eggtype<select id="source220"></select></label><label>Til lager<select id="target220"></select></label><label>Antall<input type="number" id="transferQty220" min="1" max="100000" required></label><button>Flytt egg</button></form></details></section><section class="card"><h2 class="icon-heading"><img class="menu-png" src="lager.png" alt="" aria-hidden="true">Egglager</h2><div class="overview-grid"><div class="overview-tile"><div class="overview-label">På lager (totalt)</div><div class="num" id="pageEggStock">—</div></div><div class="overview-tile"><div class="overview-label">Venter på egg</div><div class="num" id="pageEggQueue">0</div></div></div><p class="subtle-note" id="pageStockInfo">Angi startbeholdning under Lagerjustering for å aktivere lageret.</p></section><section class="card"><h2 class="icon-heading"><img class="menu-png" src="lager.png" alt="" aria-hidden="true">Lagerjustering og uttak</h2><p class="section-note">Første gang: registrer faktisk antall egg dere har nå som «Startbeholdning». VERP regner deretter automatisk inn nye egg, lageruttak og nye ordre. Tidligere eggregistreringer og ordre blir ikke trukket inn i startbeholdningen.</p><div class="inline-fields"><div><label>Lager og eggtype for justering og uttak<select id="adjustKey220"></select></label><label for="stockType">Hendelse</label><select id="stockType"><option value="opening">Startbeholdning (settes én gang)</option><option value="adjust">Lagerjustering (+/−)</option><option value="use">Eget bruk / gis bort / svinn (trekk fra)</option></select></div><div><label for="stockDate">Dato</label><input id="stockDate" type="date"></div><div><label for="stockQty">Antall egg</label><input id="stockQty" type="number" step="1" value="0" min="-100000" max="100000"></div><div><label for="stockReason">Årsak</label><select id="stockReason"><option value="count">Opptelling</option><option value="own">Eget bruk</option><option value="gift">Gitt bort</option><option value="waste">Svinn</option><option value="correction">Korrigering</option></select></div><div class="full"><label for="stockNote">Merknad</label><input id="stockNote" maxlength="200"></div></div><button id="saveStock" class="wide">Lagre lagerbevegelse</button><p class="mini" id="stockOpeningNote">Ingen startbeholdning registrert.</p></section>
@@ -294,7 +294,7 @@ body details > summary:focus-visible, body select:focus-visible { outline:2px so
         <p id="accountEmail"></p>
     </div>
     <div class="account-controls">
-        <span class="account-version">Appversjon <strong id="appVersion">22.43</strong></span>
+        <span class="account-version">Appversjon <strong id="appVersion">22.45</strong></span>
         <button type="button" class="secondary small" id="checkUpdate">Se etter oppdateringer</button>
     </div>
     <p id="updateStatus" role="status" aria-live="polite"></p>
@@ -349,7 +349,7 @@ function syncStatus() { const el = $('syncStatus'); if (!el)
 function onSnapshot(ref, next, fail) { const key = ref.path, version = session; return firebaseSnapshot(ref, { includeMetadataChanges: true }, snap => { if (version !== session)
     return; syncStates.set(key, { pending: snap.metadata.hasPendingWrites, cache: snap.metadata.fromCache }); syncStatus(); next(snap); }, e => { if (version !== session)
     return; syncStates.set(key, { error: true }); syncStatus(); fail(e); }); }
-const APP_VERSION = '22.43';
+const APP_VERSION = '22.45';
 $('appVersion').textContent = APP_VERSION;
 function compareVerpVersions(a, b) { const parse = v => { if (!/^v?\d+(?:\.\d+)*$/i.test(v))
     throw Error('Ugyldig versjon'); return v.replace(/^v/i, '').split('.').map(Number); }; const x = parse(a), y = parse(b); for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -1075,6 +1075,9 @@ function houseOrderUrl2218() {
         return '';
     }
 }
+function orderText(template,values){
+    return template.replace(/\{(ordrenummer|kundenavn|adresse|vippsnummer)\}/g,(_,key)=>String(values[key]||''));
+}
 function sms218(actions, o) {
     var _a, _b;
     const match = /^Ordrenummer: (.*?) · Tlf: (\+?\d[\d ()-]{6,29})(?=\s|$)/.exec(o.note || '');
@@ -1089,6 +1092,13 @@ function sms218(actions, o) {
     const place = o.delivery === 'pickup' && o.address ? ' på ' + o.address : '';
     function message(type) {
         const first = String(o.customer || '').trim().split(/\s+/)[0];
+        const number=o.bookingNumber||match?.[1]||'';
+        const values={ordrenummer:number,kundenavn:o.customer,adresse:o.address||'',vippsnummer:webCfg?.vippsPhone};
+        const url=houseOrderUrl2218();
+        const footer=url?'Aktuell bestillingsside: '+url:'';
+        const template=type==='confirmed'?(o.customSms?o.confirmation:(!o.bookingNumber&&!match?webCfg?.smsIntro:'')):
+            type==='ready'?webCfg?.smsReady:webCfg?.smsReminder;
+        if(template)return [orderText(template,values),footer].filter(Boolean).join('\n\n');
         const lines = [first ? 'Hei ' + first + '!' : 'Hei!'];
         const payment = () => { lines.push('Totalsum: ' + moneyOrder.format(o.price)); if (webCfg === null || webCfg === void 0 ? void 0 : webCfg.vippsPhone)
             lines.push('Betaling med Vipps til ' + webCfg.vippsPhone); };
@@ -1096,7 +1106,7 @@ function sms218(actions, o) {
             lines[0] += ' Din bestilling' + ref + ' har blitt bekreftet.';
             lines.push(products);
             if(o.slotLabel)lines.push(o.slotLabel);
-            if(o.confirmation)lines.push(o.confirmation);
+            if(!o.customSms && o.confirmation)lines.push(o.confirmation);
             payment();
             if (o.delivery === 'pickup')
                 lines.push('Du vil få en ny SMS når ordren kan hentes' + place + '.');
@@ -1125,8 +1135,7 @@ function sms218(actions, o) {
                 lines.push('Hentested: ' + o.address);
         }
         lines.push('Hilsen fra hønsa på ' + sender + '.');
-        const orderUrl = houseOrderUrl2218();
-        if (orderUrl) lines.push(orderUrl);
+        if(footer)lines.push(footer);
         return lines.join('\n');
     }
     const wrap = document.createElement('div');
@@ -1993,10 +2002,11 @@ function renderOrders() {
     $('orderWait').textContent = wait;
     $('ovOrderWait').textContent = wait;
     $('orderRevenue').textContent = moneyOrder.format(orderRecords.filter(o => o.status === 'delivered').reduce((n, o) => n + o.price, 0));
-    function fill(id, arr) { var _a, _b; const target = $(id); target.replaceChildren(); if (!arr.length) {
+    function fill(id, arr, target=$(id)) { var _a, _b; target.replaceChildren(); if (!arr.length) {
         target.textContent = id === 'openOrderList' ? 'Ingen åpne bestillinger.' : 'Ingen tidligere bestillinger.';
         return;
-    } let ahead = 0; for (const o of arr) {
+    } for (const o of arr) {
+        const ahead=aheadByOrder.get(o.id)||0;
         const item = document.createElement('div');
         item.className = 'order-item';
         const header = document.createElement('div');
@@ -2058,8 +2068,7 @@ function renderOrders() {
                 reserve.onclick = () => reserveOrder(o);
                 actions.append(reserve);
             }
-            if (!o.stockDeducted)
-                ahead += o.eggs;
+
             sms218(actions, o);
         }
         btn21(actions,'Rediger ordre',()=>editOrder220(o));
@@ -2067,7 +2076,38 @@ function renderOrders() {
         item.append(actions);
         target.append(item);
     } }
-    fill('openOrderList', open);
+    const aheadByOrder=new Map();
+    let waiting=0;
+    for(const o of open){
+        aheadByOrder.set(o.id,waiting);
+        if(o.status==='open'&&!o.stockDeducted)waiting+=o.eggs;
+    }
+    const root=$('openOrderList');
+    const expanded=new Set([...root.querySelectorAll('details[open]')].map(el=>el.dataset.group));
+    root.replaceChildren();
+    function group(key,title,orders){
+        const fold=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('div');
+        fold.dataset.group=key;summary.textContent=title+' ('+orders.length+')';
+        fold.append(summary,body);root.append(fold);
+        const draw=()=>{if(fold.open&&!body.childNodes.length){
+            if(orders.length)fill('openOrderList',orders,body);else body.textContent='Ingen bestillinger.';
+        }};
+        fold.ontoggle=draw;fold.open=expanded.has(key);draw();
+    }
+    const active=open.filter(o=>o.status==='open'),slots=new Map();
+    $('openSectionCount').textContent=String(active.length);$('orderOpen').textContent=String(active.length);
+    group('all','Alle',active);
+    for(const o of active.filter(o=>o.slotLabel)){
+        const key=o.delivery+'|'+o.slotLabel;
+        if(!slots.has(key))slots.set(key,[]);
+        slots.get(key).push(o);
+    }
+    for(const [key,orders] of [...slots].sort((a,b)=>(a[1][0].plannedDate||'').localeCompare(b[1][0].plannedDate||'')||a[0].localeCompare(b[0],'nb'))){
+        group(key,(orders[0].delivery==='market'?'Marked · ':'Utkjøring · ')+orders[0].slotLabel,orders);
+    }
+    group('delivery','Levering',active.filter(o=>o.delivery==='delivery'&&!o.slotLabel));
+    group('pickup','Henting',active.filter(o=>o.delivery==='pickup'));
+    group('unpaid','Ubetalt',open.filter(o=>!o.paid));
     const query220=$('closedSearch220').value.trim().toLowerCase(); const filtered220=closed.filter(o=>String(o.customer||'').toLowerCase().includes(query220)); fill('closedOrderList', filtered220.slice(0,closedLimit220)); $('closedMore220').hidden=filtered220.length<=closedLimit220; updateExtraOverview220();
 }
 $('closedSearch220').oninput=()=>{closedLimit220=10;renderOrders();}; $('closedMore220').onclick=()=>{closedLimit220+=10;renderOrders();};
@@ -2413,13 +2453,21 @@ function drawWebProducts(preserve = false) { const root = $("webProducts"), sele
     l.append(i, document.createTextNode(" " + p.name + " – " + prices[id] + " kr"));
     root.append(l);
 } }
+function sameProducts(left=[],right=[]){
+    if(left.length!==right.length)return false;
+    const byId=new Map(right.map(p=>[p.id,p]));
+    return left.every(p=>{
+        const other=byId.get(p.id);
+        return other && p.name===other.name && p.eggs===other.eggs && p.price===other.price;
+    });
+}
 async function syncWebCatalog() { if (!catalogReady || !webCfg || !(webGate === null || webGate === void 0 ? void 0 : webGate.enabled) || !house || catalogBusy)
     return; const v = session, id = house.id; catalogBusy = true; try {
     const ref = doc(db, "webShops", id), snap = await getDocFromServer(ref);
     if (v !== session || (house === null || house === void 0 ? void 0 : house.id) !== id || !(webGate === null || webGate === void 0 ? void 0 : webGate.enabled) || !snap.exists())
         return;
     const cfg = snap.data(), products = (cfg.products || []).filter(p => orderProducts[p.id] && Number(prices[p.id]) > 0).map(p => ({ id: p.id, name: orderProducts[p.id].name, eggs: orderProducts[p.id].eggs, price: Number(prices[p.id]) }));
-    if (JSON.stringify(products) !== JSON.stringify(cfg.products || [])) {
+    if (!sameProducts(products,cfg.products)) {
         const patch = { products };
         if (!products.length)
             patch.open = false;
@@ -2466,27 +2514,57 @@ function startWeb(id, v) { stopWeb(); const off = firebaseSnapshot(doc(db, 'webA
         requestAlert(snap); }, e => msg('Nettbestilling: ' + e.code)));
     loadWeb().catch(e => msg(e.message)); loadEmail215(id,v);
 } }, () => { }); webStops.push(off); }
+const receiptDefault="Forespørselen er mottatt. Avvent bekreftelse fra selger.";
+const smsDefault='Bestillingen din er bekreftet.';
+function resetConfirmationFields(){
+    $('receiptIntro').value=receiptDefault;
+
+}
+function addTextParameters(field){
+    const bar=document.createElement('div');bar.className='order-actions';
+    for(const key of ['ordrenummer','kundenavn','adresse','vippsnummer']){
+        const button=document.createElement('button');button.type='button';button.className='secondary small';button.textContent='+ '+key;
+        button.onclick=()=>{
+            const token='{'+key+'}';
+            if(field.value.length-field.selectionEnd+field.selectionStart+token.length>field.maxLength)return;
+            field.setRangeText(token,field.selectionStart,field.selectionEnd,'end');field.focus();
+        };
+        bar.append(button);
+    }
+    field.parentElement.after(bar);
+}
+for(const id of ['receiptIntro','smsIntro','smsReady','smsReminder'])addTextParameters($(id));
+$('resetSms').onclick=()=>{
+    $('smsIntro').value=smsDefault;$('smsReady').value='';$('smsReminder').value='';
+    for(const input of $('marketRows').querySelectorAll('[data-field="smsConfirmation"]'))input.value='';
+};
+$('resetConfirm').onclick=resetConfirmationFields;
+$('resetAllConfirm').onclick=()=>{
+    resetConfirmationFields();
+    for(const input of $('marketRows').querySelectorAll('[data-field="confirmation"]'))input.value='';
+};
 function addShopSlot(root, market, slot = {}) {
     const row=document.createElement('fieldset');
     row.dataset.id=slot.id || crypto.randomUUID();
     const legend=document.createElement('legend');
     legend.textContent=market?'Arrangement':'Levering';
     row.append(legend);
-    const fields=market ? [['name','Navn','text',100],['info','Informasjon','textarea',500]] : [];
+    const fields=market ? [['name','Navn','text',100],['info','Informasjon','textarea',500],['address','Adresse til arrangementet (valgfritt)','text',200]] : [];
     fields.push(['date','Dato','date'],['start','Fra kl. (valgfritt)','time'],['end','Til kl. (valgfritt)','time']);
-    if(market)fields.push(['confirmation','Egen bekreftelsestekst (valgfritt)','textarea',500]);
+    if(market)fields.push(['confirmation','Egen tekst etter bestilling (valgfritt)','textarea',500],['smsConfirmation','Egen SMS ved godkjenning (valgfritt)','textarea',500]);
     for(const [key,title,type,max] of fields){
         const label=document.createElement('label'),input=document.createElement(type==='textarea'?'textarea':'input');
         if(type!=='textarea')input.type=type;
         if(max)input.maxLength=max;
-        input.dataset.field=key; input.value=slot[key]||''; label.textContent=title;
+        input.dataset.field=key; input.value=(key==='smsConfirmation'?(slot.smsConfirmation??slot.confirmation):slot[key])||''; label.textContent=title;
         label.append(input);
-        if(key==='confirmation'){
+        if(key==='confirmation'||key==='smsConfirmation'){
             const hint=document.createElement('small');hint.className='mini';
-            hint.textContent='Teksten legges til etter standardteksten i den elektroniske ordrebekreftelsen.';
+            hint.textContent='Denne teksten erstatter butikkens tekst for arrangementet. La feltet stå tomt for å bruke butikkens tekst.';
             label.append(hint);
         }
         row.append(label);
+        if(key==='confirmation'||key==='smsConfirmation')addTextParameters(input);
     }
     const remove=document.createElement('button');remove.type='button';remove.className='secondary';
     remove.textContent='Fjern';remove.onclick=()=>row.remove();row.append(remove);root.append(row);
@@ -2544,6 +2622,8 @@ async function loadWeb() {
     $('webName').value=webCfg.name||house.name;
     $('webInfo').value=webCfg.info||'';
     $('webVipps').value=webCfg.vippsPhone||'';
+    $('receiptIntro').value=webCfg.receiptIntro||receiptDefault; $('smsIntro').value=webCfg.smsIntro||smsDefault;
+    $('smsReady').value=webCfg.smsReady||'';$('smsReminder').value=webCfg.smsReminder||'';
     $('pickupRows').replaceChildren();
     for(const place of webCfg.pickupPlaces||[])pickupRow(place,listing?.pickupPlaces?.includes(place),Object.hasOwn(mapAddresses,place)?mapAddresses[place]:'');
  $('webOpen').checked = !!webCfg.open; $('webPickup').checked = webCfg.pickup !== false; $('webDelivery').checked = !!webCfg.delivery; $('webFee').value = webCfg.fee || 0; loadShopDates(webCfg); drawWebProducts(); try {
@@ -2632,7 +2712,8 @@ $('webSave').onclick = async () => {
     }
     const products = [...$('webProducts').querySelectorAll('input:checked')].filter(i => orderProducts[i.dataset.product]).map(i => ({ id: i.dataset.product, name: orderProducts[i.dataset.product].name, eggs: orderProducts[i.dataset.product].eggs, price: Number(prices[i.dataset.product]) }));
     const data = { name: $('webName').value.trim(), info: $('webInfo').value.trim(), vippsPhone: $('webVipps').value.trim(), open: $('webOpen').checked, pickup: $('webPickup').checked, delivery: $('webDelivery').checked||$('datesEnabled').checked, fee: Number($('webFee').value), products, pickupPlaces: [...$("pickupRows").querySelectorAll("[data-pickup-address]")].map(i => i.value.trim()).filter(Boolean) };
-    Object.assign(data,{marketEnabled:$('marketEnabled').checked, marketName:$('marketName').value.trim()||'Marked / arrangement',
+    Object.assign(data,{smsReady:$('smsReady').value.trim(),smsReminder:$('smsReminder').value.trim(),receiptIntro:$('receiptIntro').value.trim()||receiptDefault,
+        smsIntro:$('smsIntro').value.trim()===smsDefault?'':$('smsIntro').value.trim(),marketEnabled:$('marketEnabled').checked, marketName:$('marketName').value.trim()||'Marked / arrangement',
         markets:readShopSlots($('marketRows'),true,data.open&&$('marketEnabled').checked),
         datesEnabled:$('datesEnabled').checked, deliveryDates:readShopSlots($('deliveryDateRows'),false,data.open&&$('datesEnabled').checked)});
     if (data.vippsPhone && !/^[0-9]{8}$/.test(data.vippsPhone))
@@ -2760,7 +2841,7 @@ function drawWebRequests(docs) { var _a, _b; webRequestDocs = docs; $('webSectio
                 guard220(batch);
                 const {egg,supply}=allocate220(items,balances220(undefined,true,orderRecords,d.id),catalogRows('recipe'),bins(),eggRoutes);
                 batch.set(doc(db, 'henhouses', id, 'orders', 'web_' + d.id), {bookingNumber:r.orderNumber||0,bookingDate:r.bookingDate||'',
-                    slotLabel:r.slotLabel||'',confirmation:r.confirmation||'',plannedDate:r.plannedDate||'',
+                    slotLabel:r.slotLabel||'',customSms:Object.hasOwn(r,'receiptIntro'),confirmation:r.confirmation||'',plannedDate:r.plannedDate||'',
                     draw220:{egg,supply},stockDeductedAt:serverTimestamp(), ...(customerId ? { customerId } : {}), customer: r.customer, date: r.date, product: items[0].id, packs: items[0].packs, eggs, items: items.map(({ id, name, packs, eggs }) => ({ id, name, packs, eggs })), address: r.delivery === 'pickup' ? (r.pickupPlace || '') : r.address, price, note: ('Ordrenummer: ' + ((_b = r.orderNumber) !== null && _b !== void 0 ? _b : d.id) + ' · Tlf: ' + r.phone + ' ' + r.note).slice(0, 200), delivery: r.delivery, paid: false, status: 'open', stockDeducted: true, createdBy: user.uid, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
             }
             else if (!confirm('Avslå forespørselen?'))
