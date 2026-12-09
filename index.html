@@ -294,7 +294,7 @@ body details > summary:focus-visible, body select:focus-visible { outline:2px so
         <p id="accountEmail"></p>
     </div>
     <div class="account-controls">
-        <span class="account-version">Appversjon <strong id="appVersion">22.49</strong></span>
+        <span class="account-version">Appversjon <strong id="appVersion">22.48</strong></span>
         <button type="button" class="secondary small" id="checkUpdate">Se etter oppdateringer</button>
     </div>
     <p id="updateStatus" role="status" aria-live="polite"></p>
@@ -349,7 +349,7 @@ function syncStatus() { const el = $('syncStatus'); if (!el)
 function onSnapshot(ref, next, fail) { const key = ref.path, version = session; return firebaseSnapshot(ref, { includeMetadataChanges: true }, snap => { if (version !== session)
     return; syncStates.set(key, { pending: snap.metadata.hasPendingWrites, cache: snap.metadata.fromCache }); syncStatus(); next(snap); }, e => { if (version !== session)
     return; syncStates.set(key, { error: true }); syncStatus(); fail(e); }); }
-const APP_VERSION = '22.49';
+const APP_VERSION = '22.48';
 $('appVersion').textContent = APP_VERSION;
 function compareVerpVersions(a, b) { const parse = v => { if (!/^v?\d+(?:\.\d+)*$/i.test(v))
     throw Error('Ugyldig versjon'); return v.replace(/^v/i, '').split('.').map(Number); }; const x = parse(a), y = parse(b); for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -656,7 +656,6 @@ $('saveCategoriesButton').onclick = async () => {
             Object.defineProperty(flags,name,{value:sell,enumerable:true,configurable:true,writable:true});
             const bin=row.querySelector('[data-category-bin]').value;
             if(sell)Object.defineProperty(routes,name,{value:bins().some(location=>location.id===bin)?bin:standardBin,enumerable:true,configurable:true,writable:true});
-            else delete routes[name];
         });
         const batch = writeBatch(db);
         batch.set(doc(db, 'users', user.uid), { categories: next }, { merge: true });
@@ -1103,7 +1102,7 @@ function sms218(actions, o) {
     const place = o.delivery === 'pickup' && o.address ? ' på ' + o.address : '';
     function message(type) {
         const first = String(o.customer || '').trim().split(/\s+/)[0];
-        const number=displayedOrderNumber(o)||match?.[1]||'';
+        const number=o.bookingNumber||match?.[1]||'';
         const values={ordrenummer:number,kundenavn:o.customer,adresse:o.address||'',vippsnummer:webCfg?.vippsPhone};
         const footer=houseOrderUrl2218();
         const template=type==='confirmed'?(o.customSms?o.confirmation:(!o.bookingNumber&&!match?webCfg?.smsIntro:'')):
@@ -1199,23 +1198,13 @@ function registrationBin2226(type, locations=bins(), routes=eggRoutes) {
     const matches=locations.filter(bin=>bin.saleTypes?.includes(type));
     return matches.length===1?matches[0].id:standardBin;
 }
-function saveBinRoutes2226(batch,bin,selected,removingBin=false){
-    const routes={...eggRoutes},flags={...saleFlags}, chosen=new Set(selected);
-    const types=new Set([...categories.map(c=>c.name),...Object.keys(routes),...(bin.saleTypes||[]),...selected]);
-    for(const type of types){
-        if(chosen.has(type)){
-            Object.defineProperty(routes,type,{value:bin.id,enumerable:true,writable:true,configurable:true});
-            Object.defineProperty(flags,type,{value:true,enumerable:true,writable:true,configurable:true});
-        }else if(registrationBin2226(type)===bin.id){
-            if(removingBin){
-                Object.defineProperty(routes,type,{value:standardBin,enumerable:true,writable:true,configurable:true});
-            }else if(categories.some(c=>c.name===type)||(bin.saleTypes||[]).includes(type)){
-                Object.defineProperty(flags,type,{value:false,enumerable:true,writable:true,configurable:true});
-                delete routes[type];
-            }
-        }
+function saveBinRoutes2226(batch,bin,selected){
+    const routes={...eggRoutes};
+    for(const type of new Set([...categories.map(category=>category.name),...Object.keys(routes),...(bin.saleTypes||[])])){
+        if(!selected.includes(type)&&registrationBin2226(type)===bin.id&&bin.id!==standardBin)Object.defineProperty(routes,type,{value:standardBin,enumerable:true,configurable:true,writable:true});
     }
-    batch.update(doc(db,'henhouses',house.id),{eggRoutes:routes,saleFlags:flags});
+    for(const type of selected)Object.defineProperty(routes,type,{value:bin.id,enumerable:true,configurable:true,writable:true});
+    batch.update(doc(db,'henhouses',house.id),{eggRoutes:routes});
 }
 function addQuantity(map, key, qty) { map[key] = (map[key] || 0) + qty; }
 function activeAllocation(o) { return o.stockDeducted && o.status !== 'cancelled'; }
@@ -1538,8 +1527,8 @@ function editBinTypes2211(bin, stockedTypes) {
     nameLabel.append('Lagernavn',nameInput);
     help.textContent='Valgte eggtyper legges automatisk i dette lageret ved registrering. Et tomt valg begrenser ikke lagertrekk ved salg.';
     dialog.style.cssText='width:min(92%,450px);max-height:85vh;overflow:auto;border:1px solid #dce5d9;border-radius:12px';
-    const assigned=categories.map(type=>type.name).filter(type=>saleFlags[type]!==false&&registrationBin2226(type)===bin.id);
-    const legacy=(bin.saleTypes||[]).filter(type=>saleFlags[type]!==false&&(!Object.hasOwn(eggRoutes,type)||eggRoutes[type]===bin.id));
+    const assigned=categories.map(type=>type.name).filter(type=>registrationBin2226(type)===bin.id);
+    const legacy=(bin.saleTypes||[]).filter(type=>!Object.hasOwn(eggRoutes,type)||eggRoutes[type]===bin.id);
     drawBinTypes2211(choices,[...new Set([...assigned,...legacy])],stockedTypes);
     dialog.append(title,nameLabel,help,choices);
     btn21(dialog,'Lagre lager',async()=>{
@@ -1760,7 +1749,7 @@ async function archiveBin227(bin) {
     const batch=writeBatch(db);
     guard220(batch);
     batch.update(ref21('inventory220',bin.id),{archived:true});
-    saveBinRoutes2226(batch,bin,[],true);
+    saveBinRoutes2226(batch,bin,[]);
     for (const recipe of linked) {
         const remaining=recipe.bins.filter(id=>id!==bin.id);
         batch.update(ref21('inventory220',recipe.id),{bins:remaining.length?remaining:[standardBin],...meta21()});
@@ -2015,8 +2004,7 @@ function renderOrders() {
         header.className = 'row';
         const left = document.createElement('div');
         const name = document.createElement('strong');
-        const number=displayedOrderNumber(o);
-        name.textContent = (number?'#'+number+' · ':'')+o.customer;
+        name.textContent = o.customer;
         left.append(name);
         const meta = document.createElement('div');
         meta.className = 'order-meta';
@@ -2125,47 +2113,8 @@ function renderOrders() {
     const query220=$('closedSearch220').value.trim().toLowerCase(); const filtered220=closed.filter(o=>String(o.customer||'').toLowerCase().includes(query220)); fill('closedOrderList', filtered220.slice(0,closedLimit220)); $('closedMore220').hidden=filtered220.length<=closedLimit220; updateExtraOverview220();
 }
 $('closedSearch220').oninput=()=>{closedLimit220=10;renderOrders();}; $('closedMore220').onclick=()=>{closedLimit220+=10;renderOrders();};
-function displayedOrderNumber(o){
-    return o.orderNumber || o.bookingNumber || (o.id?.startsWith('web_') && /^Ordrenummer: (\d+)\b/.exec(o.note||'')?.[1]) || '';
-}
-function advanceOrderCounter(tx,ref,snapshot,id){
-    const last=snapshot.exists()?snapshot.data().lastNumber:1000;
-    if(!Number.isSafeInteger(last)||last<1000||!Number.isSafeInteger(last+1))throw Error('Ugyldig ordreteller.');
-    tx.set(ref,{lastNumber:last+1,lastId:id});
-    return last+1;
-}
-let numberingHouse=null;
-async function numberOlderOrders(houseId){
-    if(numberingHouse===houseId)return;
-    const version=session,counter=doc(db,'webOrderCounters',houseId);
-    numberingHouse=houseId;
-    try{
-        const finished=new Set();
-        while(version===session && house?.id===houseId){
-            const missing=orderRecords.filter(o=>!displayedOrderNumber(o)&&!finished.has(o.id))
-                .sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0)||a.id.localeCompare(b.id))[0];
-            if(!missing)break;
-            const ref=doc(db,'henhouses',houseId,'orders',missing.id);
-            await runTransaction(db,async tx=>{
-                const current=await tx.get(ref);
-                if(!current.exists()||displayedOrderNumber({...current.data(),id:ref.id}))return;
-                if(ref.id.startsWith('web_')){
-                    const request=await tx.get(doc(db,'webRequests',houseId,'requests',ref.id.slice(4)));
-                    if(request.data()?.orderNumber){
-                        tx.update(ref,{bookingNumber:request.data().orderNumber});return;
-                    }
-                }
-                const snapshot=await tx.get(counter);
-                if(version!==session||house?.id!==houseId)return;
-                tx.update(ref,{orderNumber:advanceOrderCounter(tx,counter,snapshot,ref.id)});
-            });
-            finished.add(ref.id);
-        }
-    }catch(e){if(version===session)msg('Kunne ikke nummerere eldre ordre: '+(e.code||e.message));}
-    finally{if(numberingHouse===houseId)numberingHouse=null;}
-}
 function listenOrders(houseId) { if (unsubscribeOrders)
-    unsubscribeOrders(); unsubscribeOrders = onSnapshot(collection(db, 'henhouses', houseId, 'orders'), {includeMetadataChanges:true}, snap => { orderRecords = snap.docs.map(d => ({ id: d.id, ...d.data() })); waitSnapshot("orders", snap); if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites)numberOlderOrders(houseId); if(inventoryReady)renderInventory220(); renderOrders(); renderStock(); renderFinance(); renderStats(); drawCustomers21(); }, e => msg('Kunne ikke hente bestillinger: ' + e.code)); }
+    unsubscribeOrders(); unsubscribeOrders = onSnapshot(collection(db, 'henhouses', houseId, 'orders'), snap => { orderRecords = snap.docs.map(d => ({ id: d.id, ...d.data() })); waitSnapshot("orders", snap); if(inventoryReady)renderInventory220(); renderOrders(); renderStock(); renderFinance(); renderStats(); drawCustomers21(); }, e => msg('Kunne ikke hente bestillinger: ' + e.code)); }
 async function updateOrder(o, field, value) { if (!user || !house)
     return; const delivering = field === 'status' && value === 'delivered'; const deduct = delivering && stockEnabled() && !o.stockDeducted; if (delivering && !stockEnabled() && !o.stockDeducted && !confirm('Lageret er ikke aktivert. Bestillingen fullføres uten lagertrekk. Fortsette?'))
     return; try {
@@ -2193,27 +2142,18 @@ $('saveOrderButton').onclick = async () => { if (!user || !house)
     return;
 } const items = lines.map(l => ({ id:l.product,name: orderProducts[l.product].name, packs: l.packs, eggs: orderProducts[l.product].eggs })); const eggs = lines.reduce((n, l) => n + orderProducts[l.product].eggs * l.packs, 0); try { const allocation=stockEnabled()?draw220(items,null,true):null;const stockDeducted=!!allocation;
     const phone = $('orderPhone213').value.trim(), plannedDate = $('planned213').value;
-    const houseId=house.id,version=session,orderRef=ref21('orders');
-    const counterRef=doc(db,'webOrderCounters',houseId);
+    const batch = writeBatch(db);
     let customerId = selectedCustomer213;
     if (customerId && !extra21.customers.some(c => c.id === customerId))
         throw Error('Kunden finnes ikke lenger.');
-    const cr=!customerId && $('newCustomer213').checked?ref21('customers'):null;
-    const stockRevision=catalogRows('revision')[0]?.seq||0;
-    await runTransaction(db,async batch=>{
-        const counter=await batch.get(counterRef);
-        if(session!==version||house?.id!==houseId)throw Error('Hønsehuset er endret.');
-        const orderNumber=advanceOrderCounter(batch,counterRef,counter,orderRef.id);
-        if (cr) {
+    if (!customerId && $('newCustomer213').checked) {
+        const cr = ref21('customers');
         customerId = cr.id;
         batch.set(cr, { name: customer, phone, address, note: '', ...meta21() });
     }
-    if(allocation){
-        if((catalogRows('revision')[0]?.seq||0)!==stockRevision)throw Error('Lageret er endret. Prøv igjen.');
-        guard220(batch);
-    }
-    batch.set(orderRef, { orderNumber, ...(allocation?{draw220:allocation}:{}), ...(paid?{paidAt220:serverTimestamp()}:{}), ...(customerId ? { customerId } : {}), phone, plannedDate, customer, date, product, packs, eggs, items, address, price, note, delivery, paid, status: 'open', stockDeducted, createdBy: user.uid, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-    });
+    if(allocation)guard220(batch);
+    batch.set(ref21('orders'), { ...(allocation?{draw220:allocation}:{}), ...(paid?{paidAt220:serverTimestamp()}:{}), ...(customerId ? { customerId } : {}), phone, plannedDate, customer, date, product, packs, eggs, items, address, price, note, delivery, paid, status: 'open', stockDeducted, createdBy: user.uid, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    await batch.commit();
     resetCustomer213();
     $('orderCustomer').value = '';
     $('orderAddress').value = '';
@@ -3213,8 +3153,7 @@ $('saveEggButton').onclick = async () => { if (!user || !house || !categoriesRea
     if(Object.keys(eggRoutes).length||inventoryRows.some(r=>r.kind==='recipe'||r.kind==='bin'))guard220(batch);
     for (const item of selected) {
         const ref = doc(collection(db, 'henhouses', house.id, 'eggs'));
-        const saleEligible=saleFlags[item.name]!==false;
-        batch.set(ref, { ...(saleEligible?{bin220:registrationBin2226(item.name)}:{}), date, category: item.name, count: item.value, saleEligible, createdBy: user.uid, createdAt: serverTimestamp() });
+        batch.set(ref, { bin220: registrationBin2226(item.name), date, category: item.name, count: item.value, saleEligible: (!Object.hasOwn(saleFlags,item.name)||saleFlags[item.name]!==false), createdBy: user.uid, createdAt: serverTimestamp() });
     }
     await batch.commit();
     for (let i = 0; i < categories.length; i++)
