@@ -295,7 +295,7 @@ body details > summary:focus-visible, body select:focus-visible { outline:2px so
         <p id="accountEmail"></p>
     </div>
     <div class="account-controls">
-        <span class="account-version">Appversjon <strong id="appVersion">22.51</strong></span>
+        <span class="account-version">Appversjon <strong id="appVersion">22.52</strong></span>
         <button type="button" class="secondary small" id="checkUpdate">Se etter oppdateringer</button>
     </div>
     <p id="updateStatus" role="status" aria-live="polite"></p>
@@ -350,7 +350,7 @@ function syncStatus() { const el = $('syncStatus'); if (!el)
 function onSnapshot(ref, next, fail) { const key = ref.path, version = session; return firebaseSnapshot(ref, { includeMetadataChanges: true }, snap => { if (version !== session)
     return; syncStates.set(key, { pending: snap.metadata.hasPendingWrites, cache: snap.metadata.fromCache }); syncStatus(); next(snap); }, e => { if (version !== session)
     return; syncStates.set(key, { error: true }); syncStatus(); fail(e); }); }
-const APP_VERSION = '22.51';
+const APP_VERSION = '22.52';
 $('appVersion').textContent = APP_VERSION;
 function compareVerpVersions(a, b) { const parse = v => { if (!/^v?\d+(?:\.\d+)*$/i.test(v))
     throw Error('Ugyldig versjon'); return v.replace(/^v/i, '').split('.').map(Number); }; const x = parse(a), y = parse(b); for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -1783,7 +1783,7 @@ function renderStockLists220(){
     $('binList220').replaceChildren();
     for(const b of locations){
         const rows=keys.filter(k=>balance.egg[k]!==0 && JSON.parse(k)[0]===b.id);
-        const row=row21($('binList220'),b.name+' · '+rows.reduce((n,k)=>n+balance.egg[k],0)+' egg'+(rows.length?' ('+rows.map(k=>(JSON.parse(k)[1]||'uspesifisert')+': '+balance.egg[k]).join(', ')+')':''));
+        const row=row21($('binList220'),b.name+' · '+rows.reduce((n,k)=>n+balance.egg[k],0)+' egg');
         const assigned=categories.map(type=>type.name).filter(type=>saleFlags[type]!==false&&registrationBin2226(type)===b.id);
         if(assigned.length)row21(row,'Registreres her: '+assigned.join(', '));
         btn21(row,'Rediger lager',()=>editBinTypes2211(b,rows.map(key=>JSON.parse(key)[1])));
