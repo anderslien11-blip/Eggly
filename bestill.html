@@ -238,7 +238,7 @@ function renderSlots(lines){
         title.textContent=slotLabel(slot);
         if(!fresh)title.textContent+=' · Venter på oppdatert lager';
         else if(!any){title.textContent+=' · Utsolgt';label.classList.add('soldOut');}
-        else if(input.disabled)title.textContent+=' · For få egg til valgt antall';
+        else if(input.disabled)title.textContent+=' · Ikke nok egg til bestillingen denne dagen';
         label.append(input,title);
         for(const text of [slot.address,slot.info,fresh&&!any?'Å nei! Hønsa har dessverre solgt ut all produksjon frem til tidspunkt for utlevering. Du er velkommen til å prøve et senere arrangement, eller velge en annen leveringsmetode for å sette deg på venteliste.':'']){
             if(text){const p=document.createElement('p');p.textContent=text;label.append(p);}
@@ -252,11 +252,11 @@ function renderSlots(lines){
 }
 function calc(){
     if(!cfg)return;
-    const lines=cartLines(),dated=selectedMethod==='market'||(selectedMethod==='delivery'&&cfg.datesEnabled);
+    const lines=cartLines(), showWait=selectedMethod!=='market';
     const validSlot=renderSlots(lines);
     const total=quantities.reduce((n,[p,i])=>n+p.price*Number(i.value||0),0)+(selectedMethod==='delivery'?Number(cfg.fee||0):0);
-    const days=dated?null:safeEstimate(()=>dayEstimate(cfg,lines),null);
-    $('wait').hidden=!!dated;
+    const days=showWait&&lines.length?safeEstimate(()=>dayEstimate(cfg,lines),null):null;
+    $('wait').hidden=!showWait;
     $('wait').textContent=!lines.length?'Estimert ventetid vises når du velger produkter.':days===null?'Estimert ventetid avklares med selger.':days===0?'Estimert ventetid: Ingen.':'Estimert ventetid: '+days+' døgn.';
     $('total').textContent='Total: '+new Intl.NumberFormat('nb-NO',{style:'currency',currency:'NOK'}).format(total);
     send.disabled=busy||!!retryBody||!cfg.open||!selectedMethod||!validSlot;
