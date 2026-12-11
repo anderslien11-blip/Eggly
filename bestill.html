@@ -97,10 +97,80 @@ function forecastFresh(shop) {
 function slotLabel(slot) {
     return [slot.name, slot.date.split('-').reverse().join('.'), [slot.start,slot.end].filter(Boolean).join('–')].filter(Boolean).join(' · ');
 }
-function bookingFits(shop, lines, horizon, margin, today = osloDay()) {
+// Replay commitments in packing-date order, consuming each available lot once.
+function agePlan(shop, candidate, today){
+    const f=shop.stockForecast, origin=dayNumber(today);
+    const orders=[...f.queue,...Object.values(shop.holds||{})];
+    if(candidate)orders.push(candidate);
+    const events=orders.map((order,index)=>{
+        const date=order.date?dayNumber(order.date):origin;
+        const slot=order.market&&shop.markets?.find(m=>order.marketId?m.id===order.marketId:m.date===order.date&&shop.markets.filter(x=>x.date===m.date).length===1);
+        const age=slot?.maxAgeDays??order.maxAgeDays??21;
+        return {order,index,day:Math.max(origin,date-(order.market?1:0)),first:order.market?date-age:-Infinity,last:order.market?date-1:Infinity};
+    }).sort((a,b)=>a.day-b.day||a.index-b.index);
+    const lots={},debt={};
+    function put(key,date,n,ordinaryOnly=false){
+        const repay=Math.min(n,debt[key]||0);
+        debt[key]=(debt[key]||0)-repay;
+        if(n>repay)(lots[key]??=[]).push({date,n:n-repay,ordinaryOnly});
+    }
+    for(const [key,total] of Object.entries(f.egg)){
+        const known=Object.entries(f.lots?.[key]||{}).sort(([a],[b])=>a.localeCompare(b));
+        let left=Math.max(0,total);
+        // Keep oldest known dates if the forecast and the ledger disagree.
+        for(const [date,n] of known){
+            const count=Math.min(left,n);
+            put(key,dayNumber(date),count);left-=count;
+        }
+        put(key,-Infinity,left);
+        if(total<0)debt[key]=-total;
+    }
+    const cuts=[...new Set(events.flatMap(e=>[e.first-1,e.last,e.day]).filter(n=>Number.isFinite(n)&&n>origin))].sort((a,b)=>a-b);
+    const missing=Array(orders.length).fill(0);
+    let prev=origin,i=0;
+    for(const event of events){
+        while(i<cuts.length&&cuts[i]<=event.day){
+            const end=cuts[i++];
+            for(const [key,rate] of Object.entries(f.rates)){
+                const all=Math.floor((end-origin)*rate+1e-8)-Math.floor((prev-origin)*rate+1e-8);
+                const safe=Math.min(all,Math.floor((end-prev)*rate*.95+1e-8));
+                put(key,end,all-safe,true);
+                put(key,end,safe);
+            }
+            prev=end;
+        }
+        const pool={};
+        for(const [key,rows] of Object.entries(lots))
+            pool[key]=rows.reduce((sum,row)=>sum+((!event.order.market||!row.ordinaryOnly)&&row.date>=event.first&&row.date<=event.last?row.n:0),0);
+        for(const [key,n] of Object.entries(debt))pool[key]=(pool[key]||0)-n;
+        const draw=allocate220(event.order.lines,{egg:pool,supply:{}},f.recipes,f.stockLocations,f.routes);
+        for(const [key,n] of Object.entries(draw.egg)){
+            let left=n;
+            for(const lot of (lots[key]||[]).sort((a,b)=>a.date-b.date)){
+                if((lot.ordinaryOnly&&event.order.market)||lot.date<event.first||lot.date>event.last)continue;
+                const take=Math.min(left,lot.n);lot.n-=take;left-=take;
+                if(!left)break;
+            }
+            missing[event.index]+=left;
+            debt[key]=(debt[key]||0)+left;
+        }
+    }
+    return missing;
+}
+function bookingFits(shop, lines, horizon, margin, today = osloDay(), slot=null) {
     const forecast = shop.stockForecast;
     if (!forecastFresh(shop) || !lines.length || lines.some(line=>forecast.products[line.id]!==line.eggs)) return false;
     const queue = [...forecast.queue, ...Object.values(shop.holds || {})];
+    if(margin||queue.some(r=>r.market)){
+        if(!forecast.lots)return false;
+        const date=slot?.date||new Date((dayNumber(today)+horizon)*86400000).toISOString().slice(0,10);
+        const candidate={lines,date,market:margin,marketId:slot?.id||'',maxAgeDays:slot?.maxAgeDays??21};
+        const after=agePlan(shop,candidate,today);
+        if(after.pop()>0)return false;
+        if(after.every(n=>!n))return true;
+        const before=agePlan(shop,null,today);
+        return after.every((n,i)=>n<=before[i]);
+    }
     function fitsAt(target, conservative, demand, ahead) {
         const egg = {...forecast.egg};
         for (const [key,rate] of Object.entries(forecast.rates))
@@ -139,7 +209,7 @@ function slotFits(shop,slot,lines,market) {
     if(!upcomingSlot(slot))return false;
     const today=osloDay();
     const days=Math.max(0,dayNumber(slot.date)-dayNumber(today)-(market?1:0));
-    return bookingFits(shop,lines,days,market,today);
+    return bookingFits(shop,lines,days,market,today,slot);
 }
 const method=$('method'), slots=$('slotOptions'), send=$('send');
 let selectedMethod='',busy=false,attempt='',lastBody='',retryBody=null;
@@ -155,7 +225,7 @@ function renderSlots(lines){
     if(!dated)return true;
     $('slotHeading').textContent=market?cfg.marketName||'Marked':'Velg leveringsdag';
     const rows=(market?cfg.markets:cfg.deliveryDates)||[];
-    const fresh=forecastFresh(cfg);
+    const fresh=forecastFresh(cfg)&&(!market||!!cfg.stockForecast?.lots);
     let first=null,chosen=null,visible=0;
     for(const slot of rows.filter(s=>upcomingSlot(s)).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start))){
         visible++;
